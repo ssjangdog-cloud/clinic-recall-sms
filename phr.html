@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나의건강기록 앱 설치</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f7fa;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    color: #1e293b;
+    padding: 20px;
+  }
+  .box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 24px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { font-size: 14px; color: #64748b; margin: 0 0 22px; line-height: 1.5; }
+  a.btn {
+    display: block;
+    padding: 14px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+  .android { background: #0f766e; color: #fff; }
+  .ios { background: #1e293b; color: #fff; }
+  .sub { font-size: 12px; color: #94a3b8; margin-top: 12px; }
+</style>
+<script>
+  (function () {
+    var ua = navigator.userAgent || '';
+    var playUrl = 'https://play.google.com/store/apps/details?id=or.kr.khis.phr';
+    var iosUrl = 'https://apps.apple.com/kr/app/id1580017428';
+    if (/iPhone|iPad|iPod/i.test(ua)) {
+      window.location.replace(iosUrl);
+    } else if (/Android/i.test(ua)) {
+      window.location.replace(playUrl);
+    }
+  })();
+</script>
+</head>
+<body>
+  <div class="box">
+    <h1>📱 나의건강기록 앱 설치</h1>
+    <p>보건복지부 공식 앱(PHR) 설치 화면으로 이동합니다.<br>자동으로 열리지 않으면 아래 버튼을 눌러 주세요.</p>
+    <a class="btn android" href="https://play.google.com/store/apps/details?id=or.kr.khis.phr">Google Play (안드로이드)에서 설치</a>
+    <a class="btn ios" href="https://apps.apple.com/kr/app/id1580017428">App Store (아이폰)에서 설치</a>
+    <div class="sub">건강한장연합내과의원 안내</div>
+  </div>
+</body>
+</html>
