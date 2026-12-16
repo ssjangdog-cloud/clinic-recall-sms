@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>건강한장연합내과의원 · 뿌리오 대량문자 엑셀 변환기 v1</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --border: #dfe4ea;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #0f766e;
+    --primary-light: #ccfbf1;
+    --accent: #2563eb;
+    --warn-bg: #fef3c7;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 19px; }
+  header .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .vbadge {
+    font-size: 13px;
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 2px 8px;
+    border-radius: 999px;
+    vertical-align: middle;
+    font-weight: 700;
+  }
+  .container { max-width: 1180px; margin: 18px auto; padding: 0 16px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .dropzone {
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 22px 16px;
+    text-align: center;
+    background: #f8fafc;
+    transition: all .15s;
+  }
+  .dropzone.dragover { border-color: var(--primary); background: #f0fdfa; }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  button:hover { background: #f1f5f9; }
+  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  button.primary:hover { background: #0d625b; }
+  button.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.accent:hover { background: #1d4ed8; }
+  button.small { padding: 5px 10px; font-size: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  input[type="text"], input[type="date"], input[type="number"], select, textarea {
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  textarea { width: 100%; resize: vertical; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .stat {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+  .stat .lbl { font-size: 11px; color: var(--muted); }
+  .stat .val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f8fafc; font-weight: 700; position: sticky; top: 0; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📨 뿌리오 대량문자 엑셀 변환기 <span class="vbadge">v1</span></h1>
+    <div class="sub">의사랑 환자현황 엑셀(.xls/.xlsx) → 뿌리오 업로드용 [이름 · 휴대폰] 변환 · PC 내부 처리(외부 전송 없음)</div>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <a href="./" style="text-decoration:none;"><button>🏥 정기처치 조회기</button></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div id="dropzone" class="dropzone">
+      <div><strong>📁 <code>G:\내 드라이브\휴진안내문자</code> 의 엑셀 파일을 선택하거나 여기로 끌어다 놓으세요</strong></div>
+      <div class="muted" style="margin-top:4px;">수만 건도 브라우저 안에서 1~2초 만에 처리되며 환자 개인정보는 외부로 전송되지 않습니다.</div>
+      <div style="margin-top:12px;">
+        <button class="primary" onclick="document.getElementById('fileInput').click()">📄 엑셀 파일 열기 (.xls / .xlsx)</button>
+      </div>
+      <input type="file" id="fileInput" accept=".xls,.xlsx,.csv" style="display:none">
+      <div id="loadStatus" class="muted" style="margin-top:10px;">불러온 파일 없음</div>
+    </div>
+  </div>
+
+  <div id="workArea" style="display:none;">
+    <div class="grid-2">
+      <!-- 왼쪽: 필터 및 엑셀 내보내기 -->
+      <div class="card">
+        <h2 style="margin:0 0 10px; font-size:16px;">1️⃣ 대상자 필터 & 뿌리오 파일 만들기</h2>
+        <div class="filters">
+          <label>내원일 기간:
+            <input type="date" id="dateFrom" onchange="applyFilter()"> ~
+            <input type="date" id="dateTo" onchange="applyFilter()">
+          </label>
+          <label>나이:
+            <input type="number" id="ageMin" placeholder="최소" style="width:66px;" oninput="applyFilter()"> ~
+            <input type="number" id="ageMax" placeholder="최대" style="width:66px;" oninput="applyFilter()">
+          </label>
+        </div>
+        <div class="filters">
+          <label>중복 제거:
+            <select id="dedupMode" onchange="applyFilter()">
+              <option value="phone">휴대폰 번호 기준 (가족 중복 발송 방지 · 권장)</option>
+              <option value="chart">차트번호 기준 (환자 1인 1건)</option>
+              <option value="none">중복 제거 안 함</option>
+            </select>
+          </label>
+          <label>전화번호 형식:
+            <select id="phoneFormat" onchange="applyFilter()">
+              <option value="digits">하이픈 없이 (01012345678)</option>
+              <option value="dash">하이픈 포함 (010-1234-5678)</option>
+            </select>
+          </label>
+          <label style="cursor:pointer;">
+            <input type="checkbox" id="includeVar1" onchange="applyFilter()"> 변수1에 최근내원일 넣기
+          </label>
+        </div>
+
+        <div class="stats" id="statsGrid"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <button class="primary" onclick="exportPpurioXlsx()">⬇️ 뿌리오 업로드용 엑셀 저장 (.xlsx)</button>
+          <button class="accent" onclick="copyForPpurio(this)">📋 뿌리오 붙여넣기용 복사 (Ctrl+V)</button>
+        </div>
+        <div class="muted" style="margin-top:8px;">
+          💡 뿌리오 <code>받는사람 불러오기 → 엑셀 붙여넣기 → 엑셀업로드</code>에 저장한 <code>.xlsx</code>를 그대로 올리시면 됩니다. (최대 5만 건/파일 자동 분할)
+        </div>
+      </div>
+
+      <!-- 오른쪽: 휴진 안내 문자 문구 도우미 -->
+      <div class="card">
+        <h2 style="margin:0 0 10px; font-size:16px;">2️⃣ 휴진 안내 문자 문구 도우미</h2>
+        <div class="filters" style="margin-bottom:8px;">
+          <label>휴진 일시: <input type="text" id="closedDates" value="12월 25일(목)" oninput="buildNotice()" style="width:160px;"></label>
+          <label>진료 재개: <input type="text" id="resumeDate" value="12월 26일(금) 정상진료" oninput="buildNotice()" style="width:170px;"></label>
+        </div>
+        <div class="filters" style="margin-bottom:8px;">
+          <label><input type="checkbox" id="useVarName" checked onchange="buildNotice()"> 본문에 <code>[이름]</code> 변수 넣기</label>
+          <span id="byteBadge" class="pill">0 / 90 byte (단문)</span>
+        </div>
+        <textarea id="noticeText" rows="6" oninput="updateByteCount()"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <span class="muted">단문(90byte 이하) / 장문(2,000byte 이하)</span>
+          <button class="small primary" onclick="copyNotice(this)">📋 문자 내용 복사</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 미리보기 테이블 -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong>미리보기 (상위 100건만 표시 · 저장/복사는 전체 건수 적용)</strong>
+        <input type="text" id="searchQ" placeholder="이름 또는 휴대폰 검색" oninput="applyFilter()" style="width:190px;">
+      </div>
+      <div style="max-height:360px; overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:60px;">#</th>
+              <th>이름</th>
+              <th>휴대폰</th>
+              <th id="thVar1" style="display:none;">변수1 (최근내원일)</th>
+              <th>차트번호</th>
+              <th>나이</th>
+            </tr>
+          </thead>
+          <tbody id="previewBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let rawPatients = [];
+let filteredList = [];
+
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+document.getElementById('fileInput').addEventListener('change', e => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+});
+
+function normalizeMobile(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (/^01[016789]\d{7,8}$/.test(digits)) return digits;
+  return '';
+}
+
+function fmtPhone(digits, mode) {
+  if (mode === 'digits') return digits;
+  if (digits.length === 11) return `${digits.slice(0,3)}-${digits.slice(3,7)}-${digits.slice(7)}`;
+  if (digits.length === 10) return `${digits.slice(0,3)}-${digits.slice(3,6)}-${digits.slice(6)}`;
+  return digits;
+}
+
+async function handleFile(file) {
+  const statusEl = document.getElementById('loadStatus');
+  statusEl.textContent = `⏳ "${file.name}" 읽는 중...`;
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false });
+
+    // 헤더 행 자동 탐색 ('수진자명' 또는 '환자명' 포함 행)
+    let hdrIdx = -1;
+    for (let i = 0; i < Math.min(10, rows.length); i++) {
+      const r = (rows[i] || []).map(x => String(x || '').trim());
+      if (r.includes('수진자명') || r.includes('환자명')) { hdrIdx = i; break; }
+    }
+    if (hdrIdx < 0) {
+      statusEl.textContent = '❌ 헤더 행(수진자명/휴대전화)을 찾지 못했습니다.';
+      return;
+    }
+
+    const hdr = rows[hdrIdx].map(x => String(x || '').trim());
+    const iDate = hdr.indexOf('내원일');
+    const iChart = hdr.indexOf('차트번호');
+    const iName = hdr.indexOf('수진자명') >= 0 ? hdr.indexOf('수진자명') : hdr.indexOf('환자명');
+    const iAge = hdr.indexOf('나이');
+    const iTel = hdr.indexOf('전화번호');
+    const iMob = hdr.indexOf('휴대전화');
+
+    rawPatients = [];
+    let minD = '9999-99-99', maxD = '';
+    for (let i = hdrIdx + 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r || !r.length) continue;
+      const name = String(r[iName] || '').trim();
+      if (!name) continue;
+      const dateStr = iDate >= 0 ? String(r[iDate] || '').trim().slice(0, 10) : '';
+      const chart = iChart >= 0 ? String(r[iChart] || '').replace(/\.0$/, '').trim() : '';
+      const age = iAge >= 0 ? parseInt(String(r[iAge] || '').replace(/\D/g, ''), 10) : NaN;
+      const mob = normalizeMobile(iMob >= 0 ? r[iMob] : '') || normalizeMobile(iTel >= 0 ? r[iTel] : '');
+
+      if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        if (dateStr < minD) minD = dateStr;
+        if (dateStr > maxD) maxD = dateStr;
+      }
+      rawPatients.push({ dateStr, chart, name, age, mob });
+    }
+
+    if (maxD) {
+      document.getElementById('dateFrom').value = minD;
+      document.getElementById('dateTo').value = maxD;
+    }
+    statusEl.innerHTML = `✅ <strong>${file.name}</strong> 불러오기 완료 (전체 ${rawPatients.length.toLocaleString()}건)`;
+    document.getElementById('workArea').style.display = 'block';
+    buildNotice();
+    applyFilter();
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = '❌ 파일을 읽는 중 오류가 발생했습니다.';
+  }
+}
+
+function applyFilter() {
+  const dFrom = document.getElementById('dateFrom').value;
+  const dTo = document.getElementById('dateTo').value;
+  const aMin = document.getElementById('ageMin').value !== '' ? Number(document.getElementById('ageMin').value) : null;
+  const aMax = document.getElementById('ageMax').value !== '' ? Number(document.getElementById('ageMax').value) : null;
+  const dedup = document.getElementById('dedupMode').value;
+  const fmt = document.getElementById('phoneFormat').value;
+  const useVar1 = document.getElementById('includeVar1').checked;
+  const q = document.getElementById('searchQ').value.trim().toLowerCase();
+
+  let validMobileCount = 0;
+  let noMobileCount = 0;
+
+  // 최신 내원일 순으로 정렬해 두면 중복 제거 시 가장 최근 방문 기록이 남음
+  const candidates = [];
+  for (const p of rawPatients) {
+    if (dFrom && p.dateStr && p.dateStr < dFrom) continue;
+    if (dTo && p.dateStr && p.dateStr > dTo) continue;
+    if (aMin !== null && (isNaN(p.age) || p.age < aMin)) continue;
+    if (aMax !== null && (isNaN(p.age) || p.age > aMax)) continue;
+    if (!p.mob) { noMobileCount++; continue; }
+    validMobileCount++;
+    candidates.push(p);
+  }
+  candidates.sort((a, b) => (b.dateStr || '').localeCompare(a.dateStr || ''));
+
+  const seen = new Set();
+  filteredList = [];
+  for (const p of candidates) {
+    const key = dedup === 'phone' ? p.mob : (dedup === 'chart' ? (p.chart || p.name + p.mob) : null);
+    if (key) {
+      if (seen.has(key)) continue;
+      seen.add(key);
+    }
+    const phoneDisp = fmtPhone(p.mob, fmt);
+    if (q && !p.name.toLowerCase().includes(q) && !p.mob.includes(q) && !phoneDisp.includes(q)) continue;
+    filteredList.push({ ...p, phoneDisp });
+  }
+
+  document.getElementById('thVar1').style.display = useVar1 ? '' : 'none';
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat"><div class="lbl">기간 내 진료건</div><div class="val">${(validMobileCount + noMobileCount).toLocaleString()}건</div></div>
+    <div class="stat"><div class="lbl">휴대폰 없음 제외</div><div class="val">${noMobileCount.toLocaleString()}건</div></div>
+    <div class="stat"><div class="lbl">최종 발송 대상</div><div class="val" style="color:var(--primary);">${filteredList.length.toLocaleString()}명</div></div>
+  `;
+
+  const tbody = document.getElementById('previewBody');
+  const slice = filteredList.slice(0, 100);
+  tbody.innerHTML = slice.map((p, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><strong>${p.name}</strong></td>
+      <td><code>${p.phoneDisp}</code></td>
+      ${useVar1 ? `<td>${p.dateStr}</td>` : ''}
+      <td>${p.chart || '-'}</td>
+      <td>${isNaN(p.age) ? '-' : p.age}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">조건에 맞는 대상자가 없습니다.</td></tr>';
+}
+
+function exportPpurioXlsx() {
+  if (!filteredList.length) return alert('내보낼 대상자가 없습니다.');
+  const useVar1 = document.getElementById('includeVar1').checked;
+  const CHUNK = 50000;
+  const totalChunks = Math.ceil(filteredList.length / CHUNK);
+  const today = new Date().toISOString().slice(0, 10);
+
+  for (let c = 0; c < totalChunks; c++) {
+    const part = filteredList.slice(c * CHUNK, (c + 1) * CHUNK);
+    const header = useVar1 ? ['이름', '휴대폰', '변수1'] : ['이름', '휴대폰'];
+    const aoa = [header, ...part.map(p => useVar1 ? [p.name, p.phoneDisp, p.dateStr] : [p.name, p.phoneDisp])];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, '받는사람');
+    const suffix = totalChunks > 1 ? `_part${c + 1}` : '';
+    XLSX.writeFile(wb, `뿌리오_휴진안내_${today}${suffix}.xlsx`);
+  }
+}
+
+function copyForPpurio(btn) {
+  if (!filteredList.length) return alert('복사할 대상자가 없습니다.');
+  const useVar1 = document.getElementById('includeVar1').checked;
+  const text = filteredList.map(p => useVar1 ? `${p.name}\t${p.phoneDisp}\t${p.dateStr}` : `${p.name}\t${p.phoneDisp}`).join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = `✅ ${filteredList.length.toLocaleString()}명 복사됨!`;
+    setTimeout(() => { btn.textContent = orig; }, 1600);
+  });
+}
+
+function buildNotice() {
+  const closed = document.getElementById('closedDates').value.trim();
+  const resume = document.getElementById('resumeDate').value.trim();
+  const useVar = document.getElementById('useVarName').checked;
+  const head = useVar ? '[건강한장연합내과의원] 휴진 안내\n안녕하세요, [이름]님.\n' : '[건강한장연합내과의원] 휴진 안내\n';
+  const body = `${closed} 휴진입니다.\n${resume} 예정이니 내원 및 약 처방 일정에 참고 부탁드립니다.\n감사합니다.\n- 건강한장연합내과의원`;
+  document.getElementById('noticeText').value = head + body;
+  updateByteCount();
+}
+
+function getEucKrByteLength(str) {
+  let bytes = 0;
+  for (let i = 0; i < str.length; i++) {
+    bytes += str.charCodeAt(i) > 127 ? 2 : 1;
+  }
+  return bytes;
+}
+
+function updateByteCount() {
+  const val = document.getElementById('noticeText').value;
+  const b = getEucKrByteLength(val);
+  const badge = document.getElementById('byteBadge');
+  if (b <= 90) {
+    badge.className = 'pill';
+    badge.textContent = `${b} / 90 byte (단문 SMS)`;
+  } else {
+    badge.className = 'pill warn';
+    badge.textContent = `${b} / 2,000 byte (장문 LMS)`;
+  }
+}
+
+function copyNotice(btn) {
+  const val = document.getElementById('noticeText').value;
+  navigator.clipboard.writeText(val).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✅ 복사됨!';
+    setTimeout(() => { btn.textContent = orig; }, 1200);
+  });
+}
+</script>
+</body>
+</html>
