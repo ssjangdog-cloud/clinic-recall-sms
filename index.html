@@ -241,8 +241,8 @@
 
 <header>
   <div>
-    <h1>🏥 정기처치 문자 대상자 조회기 <span style="font-size:13px; background:#eff6ff; color:#2563eb; padding:2px 8px; border-radius:999px; vertical-align:middle;">v3</span></h1>
-    <div class="sub">의사랑 처방조회 엑셀(.xls) 오프라인 분석 · 외부 전송 없음 · 차트번호 원클릭 복사</div>
+    <h1>🏥 정기처치 문자 대상자 조회기 <span style="font-size:13px; background:#eff6ff; color:#2563eb; padding:2px 8px; border-radius:999px; vertical-align:middle;">v4</span></h1>
+    <div class="sub">의사랑 처방조회 엑셀(.xls) 오프라인 분석 · 외부 전송 없음 · 폴더·파일 자동 기억</div>
   </div>
   <div style="display:flex; gap:8px; align-items:center;">
     <button onclick="openSettings()">⚙️ 주기 · 문자문구 설정</button>
@@ -253,11 +253,13 @@
 <div class="container">
   <div class="card">
     <div id="dropzone" class="dropzone">
-      <div><strong>📁 <code>G:\내 드라이브\문자 보내기</code> 폴더를 선택하거나, 9개 엑셀(.xls) 파일을 여기로 끌어다 놓으세요</strong></div>
+      <div><strong>📁 <code>G:\내 드라이브\문자 보내기</code> 폴더를 한 번만 지정하면 다음 실행 때도 자동으로 기억합니다</strong></div>
       <div class="muted" style="margin-top:4px;">모든 처리는 이 PC 브라우저 안에서만 실행되며 환자 정보는 외부로 전송되지 않습니다.</div>
       <div class="btn-row">
-        <button class="primary" onclick="document.getElementById('folderInput').click()">📂 폴더 통째로 열기</button>
+        <button class="primary" id="btnReloadSaved" style="display:none;" onclick="reloadSavedFolder()">🔄 저장된 폴더에서 최신 파일 다시 읽기</button>
+        <button class="primary" id="btnPickFolder" onclick="pickAndRememberFolder()">📂 폴더 선택 (자동 기억)</button>
         <button onclick="document.getElementById('fileInput').click()">📄 파일 여러 개 선택</button>
+        <button class="small" id="btnForgetSaved" style="display:none;" onclick="forgetSavedData()" title="기억된 폴더와 파일 데이터 지우기">🧹 기억 초기화</button>
       </div>
       <input type="file" id="folderInput" webkitdirectory directory multiple style="display:none">
       <input type="file" id="fileInput" multiple accept=".xls,.xlsx,.csv" style="display:none">
@@ -417,6 +419,140 @@ function calcAge(rrn, refDate) {
   return refDate.getFullYear() - (century + yy);
 }
 
+// IndexedDB 저장소 (폴더 핸들 + 마지막 파일 데이터 기억)
+const IDB_NAME = 'clinic_recall_sms_db';
+const IDB_STORE = 'state';
+
+function openRecallDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+        req.result.createObjectStore(IDB_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet(key) {
+  try {
+    const db = await openRecallDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const r = tx.objectStore(IDB_STORE).get(key);
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+  } catch { return undefined; }
+}
+
+async function idbSet(key, val) {
+  try {
+    const db = await openRecallDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const r = tx.objectStore(IDB_STORE).put(val, key);
+      r.onsuccess = () => resolve();
+      r.onerror = () => reject(r.error);
+    });
+  } catch (e) { console.warn('IDB 저장 실패:', e); }
+}
+
+async function idbDel(key) {
+  try {
+    const db = await openRecallDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const r = tx.objectStore(IDB_STORE).delete(key);
+      r.onsuccess = () => resolve();
+      r.onerror = () => reject(r.error);
+    });
+  } catch {}
+}
+
+let savedDirHandle = null;
+
+function updateRememberUI(hasSavedData) {
+  const btnReload = document.getElementById('btnReloadSaved');
+  const btnPick = document.getElementById('btnPickFolder');
+  const btnForget = document.getElementById('btnForgetSaved');
+  if (savedDirHandle) {
+    btnReload.style.display = 'inline-block';
+    btnReload.textContent = `🔄 "${savedDirHandle.name}" 폴더 최신 파일 다시 읽기`;
+    btnPick.classList.remove('primary');
+    btnPick.textContent = '📂 다른 폴더 선택';
+  } else {
+    btnReload.style.display = 'none';
+    btnPick.classList.add('primary');
+    btnPick.textContent = '📂 폴더 선택 (자동 기억)';
+  }
+  btnForget.style.display = (savedDirHandle || hasSavedData) ? 'inline-block' : 'none';
+}
+
+async function pickAndRememberFolder() {
+  if (!window.showDirectoryPicker) {
+    document.getElementById('folderInput').click();
+    return;
+  }
+  try {
+    const handle = await window.showDirectoryPicker({ mode: 'read' });
+    savedDirHandle = handle;
+    await idbSet('dirHandle', handle);
+    await readFromDirHandle(handle);
+    updateRememberUI(true);
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      console.warn('폴더 선택 오류, 기본 선택기로 전환:', err);
+      document.getElementById('folderInput').click();
+    }
+  }
+}
+
+async function reloadSavedFolder() {
+  if (!savedDirHandle) return pickAndRememberFolder();
+  try {
+    let perm = await savedDirHandle.queryPermission({ mode: 'read' });
+    if (perm !== 'granted') {
+      perm = await savedDirHandle.requestPermission({ mode: 'read' });
+    }
+    if (perm !== 'granted') {
+      alert('폴더 읽기 권한이 허용되지 않았습니다. 폴더를 다시 선택해 주세요.');
+      return;
+    }
+    await readFromDirHandle(savedDirHandle);
+  } catch (err) {
+    console.warn('저장된 폴더 읽기 실패:', err);
+    alert('저장된 폴더를 읽지 못했습니다. 폴더를 다시 선택해 주세요.');
+  }
+}
+
+async function readFromDirHandle(handle) {
+  const files = [];
+  for await (const entry of handle.values()) {
+    if (entry.kind === 'file' && /\.(xls|xlsx|csv)$/i.test(entry.name) && !entry.name.startsWith('~$')) {
+      files.push(await entry.getFile());
+    }
+  }
+  if (!files.length) {
+    alert(`"${handle.name}" 폴더 안에 엑셀(.xls, .xlsx, .csv) 파일이 없습니다.`);
+    return;
+  }
+  await handleFiles(files);
+}
+
+async function forgetSavedData() {
+  if (!confirm('기억된 폴더 위치와 마지막 불러온 파일 데이터를 지울까요?')) return;
+  savedDirHandle = null;
+  await idbDel('dirHandle');
+  await idbDel('lastSession');
+  rawRecords = [];
+  document.getElementById('loadStatus').textContent = '불러온 파일 없음';
+  document.getElementById('mainPanel').style.display = 'none';
+  updateRememberUI(false);
+}
+
 // 파일 입력
 document.getElementById('folderInput').addEventListener('change', e => handleFiles(e.target.files));
 document.getElementById('fileInput').addEventListener('change', e => handleFiles(e.target.files));
@@ -430,18 +566,42 @@ dz.addEventListener('drop', e => {
   handleFiles(e.dataTransfer.files);
 });
 
+function finishLoadUI(loadedNames, restoredAtText = '') {
+  const suffix = restoredAtText ? ` · 💾 ${restoredAtText}` : '';
+  document.getElementById('loadStatus').innerHTML =
+    `✅ <strong>${loadedNames.length}개 파일</strong> · 총 <strong>${rawRecords.length}건</strong> 로드됨 (${loadedNames.join(', ')})${suffix}`;
+  document.getElementById('mainPanel').style.display = 'block';
+
+  const sel = document.getElementById('codeFilter');
+  sel.innerHTML = '<option value="ALL">전체 항목</option>';
+  Object.keys(rules).forEach(code => {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = `${rules[code].label} (${code}, ${rules[code].months}개월)`;
+    sel.appendChild(opt);
+  });
+
+  recomputeAndRender();
+}
+
 async function handleFiles(fileList) {
-  const files = Array.from(fileList).filter(f => /\.(xls|xlsx|csv)$/i.test(f.name));
+  const files = Array.from(fileList).filter(f => /\.(xls|xlsx|csv)$/i.test(f.name) && !f.name.startsWith('~$'));
   if (!files.length) {
-    alert('엑셀(.xls, .xlsx) 파일이 없습니다.');
+    alert('엑셀(.xls, .xlsx, .csv) 파일이 없습니다.');
     return;
   }
   rawRecords = [];
   let loadedNames = [];
   for (const file of files) {
     try {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: 'array' });
+      let wb;
+      if (/\.csv$/i.test(file.name)) {
+        const text = await file.text();
+        wb = XLSX.read(text, { type: 'string' });
+      } else {
+        const buf = await file.arrayBuffer();
+        wb = XLSX.read(buf, { type: 'array' });
+      }
       const sheet = wb.Sheets[wb.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false });
       if (rows.length < 2) continue;
@@ -475,22 +635,41 @@ async function handleFiles(fileList) {
     }
   }
 
-  document.getElementById('loadStatus').innerHTML =
-    `✅ <strong>${loadedNames.length}개 파일</strong> · 총 <strong>${rawRecords.length}건</strong> 로드됨 (${loadedNames.join(', ')})`;
-  document.getElementById('mainPanel').style.display = 'block';
-
-  // 항목 셀렉트 채우기
-  const sel = document.getElementById('codeFilter');
-  sel.innerHTML = '<option value="ALL">전체 항목</option>';
-  Object.keys(rules).forEach(code => {
-    const opt = document.createElement('option');
-    opt.value = code;
-    opt.textContent = `${rules[code].label} (${code}, ${rules[code].months}개월)`;
-    sel.appendChild(opt);
+  const nowStr = new Date().toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  await idbSet('lastSession', {
+    savedAt: nowStr,
+    loadedNames,
+    records: rawRecords.map(r => ({
+      chart: r.chart, name: r.name, rrn: r.rrn, sex: r.sex, visitStr: r.visitStr, code: r.code
+    }))
   });
-
-  recomputeAndRender();
+  updateRememberUI(true);
+  finishLoadUI(loadedNames, `방금 기억함 (${nowStr})`);
 }
+
+// 페이지 시작 시 기억된 폴더 및 마지막 파일 복원
+(async function initRemembered() {
+  savedDirHandle = await idbGet('dirHandle') || null;
+  const last = await idbGet('lastSession');
+  if (last && Array.isArray(last.records) && last.records.length) {
+    rawRecords = last.records.map(r => ({
+      ...r,
+      visitDate: parseYMD(r.visitStr)
+    })).filter(r => r.visitDate);
+    finishLoadUI(last.loadedNames || [], `이전 실행 데이터 복원 (${last.savedAt || ''})`);
+  }
+  updateRememberUI(!!(last && last.records && last.records.length));
+
+  // 이미 폴더 읽기 권한이 살아 있으면 자동으로 최신 파일까지 동기화 시도
+  if (savedDirHandle) {
+    try {
+      const perm = await savedDirHandle.queryPermission({ mode: 'read' });
+      if (perm === 'granted') {
+        await readFromDirHandle(savedDirHandle);
+      }
+    } catch {}
+  }
+})();
 
 function recomputeAndRender() {
   const today = new Date();
