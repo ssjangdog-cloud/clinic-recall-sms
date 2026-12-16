@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>건강한장연합내과의원 · 정기처치 문자 대상자 조회기 v3</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --border: #dfe4ea;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #0f766e;
+    --primary-light: #ccfbf1;
+    --accent: #2563eb;
+    --warn: #d97706;
+    --warn-bg: #fef3c7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --done-bg: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  header .sub {
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 20px auto;
+    padding: 0 16px 40px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .dropzone {
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    background: #f8fafc;
+    transition: all 0.15s;
+  }
+  .dropzone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  button, .btn {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.12s;
+  }
+  button:hover { background: #f1f5f9; }
+  button.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  button.primary:hover { background: #0d625b; }
+  button.accent {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  button.accent:hover { background: #1d4ed8; }
+  button.small {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+  button.copied {
+    background: #16a34a !important;
+    color: #fff !important;
+    border-color: #16a34a !important;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tab {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    background: #f1f5f9;
+    border: 1px solid transparent;
+  }
+  .tab.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+  }
+  select, input[type="date"], input[type="text"], input[type="number"] {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .stat-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #fafafa;
+  }
+  .stat-box .label { font-size: 12px; color: var(--muted); }
+  .stat-box .val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #334155;
+    position: sticky;
+    top: 0;
+  }
+  tr.done {
+    background: var(--done-bg);
+    color: var(--muted);
+  }
+  tr.done td strong { color: var(--muted); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .badge-due { background: var(--primary-light); color: var(--primary); }
+  .badge-overdue { background: var(--danger-bg); color: var(--danger); }
+  .badge-soon { background: var(--warn-bg); color: var(--warn); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .actions { display: flex; gap: 5px; flex-wrap: nowrap; }
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 12px;
+    width: min(760px, 94vw);
+    max-height: 88vh;
+    overflow: auto;
+    padding: 20px;
+  }
+  .rule-row {
+    display: grid;
+    grid-template-columns: 110px 75px 1fr;
+    gap: 8px;
+    align-items: start;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  textarea {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    resize: vertical;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🏥 정기처치 문자 대상자 조회기 <span style="font-size:13px; background:#eff6ff; color:#2563eb; padding:2px 8px; border-radius:999px; vertical-align:middle;">v3</span></h1>
+    <div class="sub">의사랑 처방조회 엑셀(.xls) 오프라인 분석 · 외부 전송 없음 · 차트번호 원클릭 복사</div>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button onclick="openSettings()">⚙️ 주기 · 문자문구 설정</button>
+    <button onclick="clearSentHistory()" title="발송 완료 체크 기록 초기화">🗑️ 체크 초기화</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div id="dropzone" class="dropzone">
+      <div><strong>📁 <code>G:\내 드라이브\문자 보내기</code> 폴더를 선택하거나, 9개 엑셀(.xls) 파일을 여기로 끌어다 놓으세요</strong></div>
+      <div class="muted" style="margin-top:4px;">모든 처리는 이 PC 브라우저 안에서만 실행되며 환자 정보는 외부로 전송되지 않습니다.</div>
+      <div class="btn-row">
+        <button class="primary" onclick="document.getElementById('folderInput').click()">📂 폴더 통째로 열기</button>
+        <button onclick="document.getElementById('fileInput').click()">📄 파일 여러 개 선택</button>
+      </div>
+      <input type="file" id="folderInput" webkitdirectory directory multiple style="display:none">
+      <input type="file" id="fileInput" multiple accept=".xls,.xlsx,.csv" style="display:none">
+      <div id="loadStatus" class="muted" style="margin-top:10px;">불러온 파일 없음</div>
+    </div>
+  </div>
+
+  <div class="card" id="mainPanel" style="display:none;">
+    <div class="controls">
+      <div class="tabs" id="rangeTabs">
+        <button class="tab active" data-range="nextweek">다음 주 (월~일) <span id="nextWeekLabel" style="font-weight:400; opacity:0.85;"></span></button>
+        <button class="tab" data-range="week">이번 주 (±7일)</button>
+        <button class="tab" data-range="month">이번 달 전체</button>
+        <button class="tab" data-range="overdue">지난 1달 미내원</button>
+        <button class="tab" data-range="today">오늘 예정</button>
+        <button class="tab" data-range="custom">기간 직접 선택</button>
+        <button class="tab" data-range="all">전체 보기</button>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="primary small" accesskey="n" onclick="copyNextForAHK(this)" title="미발송 첫 번째 환자의 [차트번호 + TAB + 문자내용]을 클립보드에 복사하고 완료 체크합니다 (단축키 Alt+N)">⚡ 다음 1건 AHK복사+완료 (Alt+N)</button>
+        <button class="accent small" onclick="exportAHK()">🤖 AHK용 목록 저장 (.txt)</button>
+        <button class="small" onclick="copyAllCharts()">📋 차트번호 일괄복사</button>
+        <button class="small" onclick="exportCSV()">⬇️ CSV 저장</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <label>항목:
+        <select id="codeFilter" onchange="renderTable()">
+          <option value="ALL">전체 항목</option>
+        </select>
+      </label>
+      <label id="customDateWrap" style="display:none;">
+        예정일 범위:
+        <input type="date" id="dateFrom" onchange="renderTable()"> ~
+        <input type="date" id="dateTo" onchange="renderTable()">
+      </label>
+      <label>검색:
+        <input type="text" id="searchInput" placeholder="이름 또는 차트번호" oninput="renderTable()" style="width:160px;">
+      </label>
+      <label style="font-size:13px; cursor:pointer;">
+        <input type="checkbox" id="hideDone" onchange="renderTable()"> 발송완료 숨기기
+      </label>
+      <label style="font-size:13px; cursor:pointer;" title="bmd0와 bmd2에 모두 있는 환자는 더 최근 내원일 1건만 남깁니다">
+        <input type="checkbox" id="mergeBmd" checked onchange="recomputeAndRender()"> bmd0·bmd2 중복 통합
+      </label>
+    </div>
+
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <div style="overflow-x:auto; margin-top:14px; max-height:62vh; overflow-y:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:44px;">완료</th>
+            <th style="width:90px;">항목</th>
+            <th style="width:105px;">차트번호</th>
+            <th style="width:90px;">환자명</th>
+            <th style="width:65px;">성별/나이</th>
+            <th style="width:105px;">최근 내원일</th>
+            <th style="width:105px;">예정일</th>
+            <th style="width:85px;">상태</th>
+            <th style="width:210px;">의사랑 작업</th>
+          </tr>
+        </thead>
+        <tbody id="resultBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 설정 모달 -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0; font-size:17px;">⚙️ 항목별 주기(개월) 및 안내 문구 설정</h2>
+      <button onclick="closeSettings()">닫기</button>
+    </div>
+    <div class="muted" style="margin-bottom:12px;">
+      <code>{이름}</code>, <code>{내원일}</code>, <code>{예정일}</code>을 넣으면 환자별로 자동 치환됩니다. 설정은 이 PC 브라우저에 저장됩니다.
+    </div>
+    <div id="rulesForm"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button onclick="resetDefaultRules()">기본값 복원</button>
+      <button class="primary" onclick="saveSettings()">저장 후 재계산</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_RULES = {
+  '프롤리아': { label: '프롤리아', months: 6, excludeIfLater: [], template: '안녕하세요. {이름}님 골다공증 주사(프롤리아, 6개월 주기) 맞으실 시기가 되어 안내드립니다. 내원 편하신 날 방문해 주세요.\n- 건강한장연합내과의원' },
+  '아미카본': { label: '아미카본', months: 3, excludeIfLater: [], template: '안녕하세요. {이름}님 아미카본 주사(3개월 주기) 맞으실 시기가 되어 안내드립니다.\n- 건강한장연합내과의원' },
+  'phbv1':    { label: 'B형간염 2차', months: 1, excludeIfLater: ['phbv2', 'phbv3'], template: '안녕하세요. {이름}님 B형간염 예방접종 2차 시기(1차 후 1개월)가 되어 안내드립니다.\n- 건강한장연합내과의원' },
+  'phbv2':    { label: 'B형간염 3차', months: 5, excludeIfLater: ['phbv3'], template: '안녕하세요. {이름}님 B형간염 예방접종 3차(마지막) 시기가 되어 안내드립니다.\n- 건강한장연합내과의원' },
+  'phav1':    { label: 'A형간염 2차', months: 6, excludeIfLater: [], template: '안녕하세요. {이름}님 A형간염 예방접종 2차 시기(1차 후 6개월)가 되어 안내드립니다.\n- 건강한장연합내과의원' },
+  'bmd0':     { label: '골밀도(bmd0)', months: 12, excludeIfLater: [], template: '안녕하세요. {이름}님 골밀도 검사(1년 주기) 확인 시기가 되어 안내드립니다.\n- 건강한장연합내과의원' },
+  'bmd2':     { label: '골밀도(bmd2)', months: 12, excludeIfLater: [], template: '안녕하세요. {이름}님 골밀도 검사(1년 주기) 추적 시기가 되어 안내드립니다.\n- 건강한장연합내과의원' },
+  'colpol1':  { label: '대장내시경(용종)', months: 24, excludeIfLater: [], template: '안녕하세요. {이름}님 대장 용종 절제 후 추적 대장내시경(2년) 시기가 되어 안내드립니다.\n- 건강한장연합내과의원' }
+};
+
+const RULES_KEY = 'clinic_recall_rules_v2';
+let rules = loadRules();
+let rawRecords = []; // { chart, name, rrn, sex, visitDate, code }
+let computedTargets = [];
+let currentRange = 'nextweek';
+let sentMap = loadSentMap();
+
+function loadRules() {
+  try {
+    const saved = localStorage.getItem(RULES_KEY);
+    if (saved) return { ...DEFAULT_RULES, ...JSON.parse(saved) };
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_RULES));
+}
+
+function loadSentMap() {
+  try {
+    return JSON.parse(localStorage.getItem('clinic_recall_sent_v1') || '{}');
+  } catch (e) { return {}; }
+}
+
+function saveSentMap() {
+  localStorage.setItem('clinic_recall_sent_v1', JSON.stringify(sentMap));
+}
+
+function clearSentHistory() {
+  if (!confirm('발송 완료 체크 기록을 모두 초기화할까요?')) return;
+  sentMap = {};
+  saveSentMap();
+  renderTable();
+}
+
+// 날짜 유틸 (로컬 YYYY-MM-DD)
+function parseYMD(str) {
+  const m = String(str || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+function fmtYMD(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function addMonths(d, months) {
+  const res = new Date(d.getFullYear(), d.getMonth() + Number(months), d.getDate());
+  if (res.getDate() !== d.getDate()) res.setDate(0);
+  return res;
+}
+function calcAge(rrn, refDate) {
+  const m = String(rrn || '').match(/^(\d{2})\d{4}-([1-8])/);
+  if (!m) return '';
+  const yy = Number(m[1]);
+  const g = m[2];
+  const century = (g === '1' || g === '2' || g === '5' || g === '6') ? 1900 : 2000;
+  return refDate.getFullYear() - (century + yy);
+}
+
+// 파일 입력
+document.getElementById('folderInput').addEventListener('change', e => handleFiles(e.target.files));
+document.getElementById('fileInput').addEventListener('change', e => handleFiles(e.target.files));
+
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('dragover');
+  handleFiles(e.dataTransfer.files);
+});
+
+async function handleFiles(fileList) {
+  const files = Array.from(fileList).filter(f => /\.(xls|xlsx|csv)$/i.test(f.name));
+  if (!files.length) {
+    alert('엑셀(.xls, .xlsx) 파일이 없습니다.');
+    return;
+  }
+  rawRecords = [];
+  let loadedNames = [];
+  for (const file of files) {
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false });
+      if (rows.length < 2) continue;
+      const hdr = rows[0].map(x => String(x || '').trim());
+      const iChart = hdr.indexOf('차트번호');
+      const iName = hdr.indexOf('수진자명');
+      const iRrn = hdr.indexOf('주민등록번호');
+      const iSex = hdr.indexOf('성별');
+      const iDate = hdr.indexOf('내원일');
+      const iCode = hdr.indexOf('사용자코드');
+      if (iChart < 0 || iDate < 0 || iCode < 0) continue;
+
+      let cnt = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r) continue;
+        const chart = String(r[iChart] || '').trim();
+        const name = String(r[iName] || '').trim();
+        const rrn = iRrn >= 0 ? String(r[iRrn] || '').trim() : '';
+        const sex = iSex >= 0 ? String(r[iSex] || '').trim() : '';
+        const visitStr = String(r[iDate] || '').trim();
+        const code = String(r[iCode] || '').trim();
+        const dt = parseYMD(visitStr);
+        if (!chart || !dt || !code) continue;
+        rawRecords.push({ chart, name, rrn, sex, visitDate: dt, visitStr: fmtYMD(dt), code });
+        cnt++;
+      }
+      loadedNames.push(`${file.name}(${cnt}건)`);
+    } catch (err) {
+      console.error('파일 읽기 오류:', file.name, err);
+    }
+  }
+
+  document.getElementById('loadStatus').innerHTML =
+    `✅ <strong>${loadedNames.length}개 파일</strong> · 총 <strong>${rawRecords.length}건</strong> 로드됨 (${loadedNames.join(', ')})`;
+  document.getElementById('mainPanel').style.display = 'block';
+
+  // 항목 셀렉트 채우기
+  const sel = document.getElementById('codeFilter');
+  sel.innerHTML = '<option value="ALL">전체 항목</option>';
+  Object.keys(rules).forEach(code => {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = `${rules[code].label} (${code}, ${rules[code].months}개월)`;
+    sel.appendChild(opt);
+  });
+
+  recomputeAndRender();
+}
+
+function recomputeAndRender() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // 코드별·차트별 가장 최근 내원일
+  const latestByCode = {};
+  for (const rec of rawRecords) {
+    if (!latestByCode[rec.code]) latestByCode[rec.code] = {};
+    const cur = latestByCode[rec.code][rec.chart];
+    if (!cur || rec.visitDate > cur.visitDate) {
+      latestByCode[rec.code][rec.chart] = rec;
+    }
+  }
+
+  const mergeBmd = document.getElementById('mergeBmd').checked;
+  const targets = [];
+
+  for (const [code, rule] of Object.entries(rules)) {
+    const map = latestByCode[code] || {};
+    for (const [chart, rec] of Object.entries(map)) {
+      // 다음 차수 완료 제외
+      let excluded = false;
+      for (const exCode of (rule.excludeIfLater || [])) {
+        const exRec = latestByCode[exCode]?.[chart];
+        if (exRec && exRec.visitDate >= rec.visitDate) {
+          excluded = true;
+          break;
+        }
+      }
+      if (excluded) continue;
+
+      // bmd0 · bmd2 중복 통합 옵션
+      if (mergeBmd && code === 'bmd0') {
+        const b2 = latestByCode['bmd2']?.[chart];
+        if (b2 && b2.visitDate >= rec.visitDate) continue;
+      }
+      if (mergeBmd && code === 'bmd2') {
+        const b0 = latestByCode['bmd0']?.[chart];
+        if (b0 && b0.visitDate > rec.visitDate) continue;
+      }
+
+      const dueDate = addMonths(rec.visitDate, rule.months);
+      const diffDays = Math.round((dueDate - today) / 86400000);
+      targets.push({
+        key: `${code}|${chart}|${rec.visitStr}`,
+        code,
+        label: rule.label,
+        chart,
+        name: rec.name,
+        sex: rec.sex,
+        age: calcAge(rec.rrn, today),
+        visitStr: rec.visitStr,
+        dueDate,
+        dueStr: fmtYMD(dueDate),
+        diffDays
+      });
+    }
+  }
+
+  targets.sort((a, b) => a.dueDate - b.dueDate || a.code.localeCompare(b.code));
+  computedTargets = targets;
+  renderTable();
+}
+
+// 탭 클릭
+document.getElementById('rangeTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  currentRange = btn.dataset.range;
+  document.getElementById('customDateWrap').style.display = currentRange === 'custom' ? 'inline-block' : 'none';
+  renderTable();
+});
+
+function getNextWeekRange(today) {
+  // 다음 주 월요일 ~ 일요일 (월=1..일=0)
+  const day = today.getDay(); // 0=일, 1=월, ..., 6=토
+  const daysToNextMon = day === 0 ? 1 : (8 - day);
+  const mon = new Date(today.getFullYear(), today.getMonth(), today.getDate() + daysToNextMon);
+  const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+  return { mon, sun };
+}
+
+(function initNextWeekLabel() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const { mon, sun } = getNextWeekRange(today);
+  const lbl = document.getElementById('nextWeekLabel');
+  if (lbl) lbl.textContent = `(${fmtYMD(mon).slice(5)}~${fmtYMD(sun).slice(5)})`;
+})();
+
+function getFilteredTargets() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const { mon: nwMon, sun: nwSun } = getNextWeekRange(today);
+  const codeF = document.getElementById('codeFilter').value;
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const hideDone = document.getElementById('hideDone').checked;
+  const dFrom = parseYMD(document.getElementById('dateFrom').value);
+  const dTo = parseYMD(document.getElementById('dateTo').value);
+
+  return computedTargets.filter(t => {
+    if (codeF !== 'ALL' && t.code !== codeF) return false;
+    if (hideDone && sentMap[t.key]) return false;
+    if (q && !t.name.toLowerCase().includes(q) && !t.chart.toLowerCase().includes(q)) return false;
+
+    if (currentRange === 'nextweek') return t.dueDate >= nwMon && t.dueDate <= nwSun;
+    if (currentRange === 'today') return t.diffDays === 0;
+    if (currentRange === 'week') return t.diffDays >= -7 && t.diffDays <= 7;
+    if (currentRange === 'month') {
+      return t.dueDate.getFullYear() === today.getFullYear() && t.dueDate.getMonth() === today.getMonth();
+    }
+    if (currentRange === 'overdue') return t.diffDays >= -30 && t.diffDays < -7;
+    if (currentRange === 'custom') {
+      if (dFrom && t.dueDate < dFrom) return false;
+      if (dTo && t.dueDate > dTo) return false;
+      return true;
+    }
+    return true;
+  });
+}
+
+function renderTable() {
+  const list = getFilteredTargets();
+  const tbody = document.getElementById('resultBody');
+
+  // 요약 카드
+  const counts = {};
+  list.forEach(t => { counts[t.label] = (counts[t.label] || 0) + 1; });
+  const doneCnt = list.filter(t => sentMap[t.key]).length;
+  let sumHtml = `<div class="stat-box"><div class="label">조회 대상자</div><div class="val">${list.length}명 <span class="muted">(완료 ${doneCnt})</span></div></div>`;
+  Object.entries(counts).forEach(([k, v]) => {
+    sumHtml += `<div class="stat-box"><div class="label">${k}</div><div class="val">${v}명</div></div>`;
+  });
+  document.getElementById('summaryGrid').innerHTML = sumHtml;
+
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:30px; color:#64748b;">해당 조건에 맞는 대상자가 없습니다.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(t => {
+    const isDone = !!sentMap[t.key];
+    let badge = '';
+    if (t.diffDays === 0) badge = '<span class="badge badge-due">오늘 예정</span>';
+    else if (t.diffDays > 0) badge = `<span class="badge badge-soon">D-${t.diffDays}</span>`;
+    else badge = `<span class="badge badge-overdue">D+${Math.abs(t.diffDays)} 경과</span>`;
+
+    return `<tr class="${isDone ? 'done' : ''}">
+      <td><input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleDone('${t.key}', this.checked)"></td>
+      <td><strong>${t.label}</strong></td>
+      <td><code>${t.chart}</code></td>
+      <td><strong>${t.name}</strong></td>
+      <td>${t.sex}/${t.age || '-'}</td>
+      <td>${t.visitStr}</td>
+      <td><strong>${t.dueStr}</strong></td>
+      <td>${badge}</td>
+      <td class="actions">
+        <button class="small primary" onclick="copyText(this, '${t.chart}')">차트복사</button>
+        <button class="small" onclick="copySms(this, '${t.key}')">문자복사</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleDone(key, val) {
+  if (val) sentMap[key] = true;
+  else delete sentMap[key];
+  saveSentMap();
+  renderTable();
+}
+
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.classList.add('copied');
+    btn.textContent = '복사됨!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.textContent = orig;
+    }, 1100);
+  });
+}
+
+function buildSmsText(t) {
+  const tpl = rules[t.code]?.template || '';
+  return tpl
+    .replaceAll('{이름}', t.name)
+    .replaceAll('{내원일}', t.visitStr)
+    .replaceAll('{예정일}', t.dueStr);
+}
+
+function copySms(btn, key) {
+  const t = computedTargets.find(x => x.key === key);
+  if (!t) return;
+  copyText(btn, buildSmsText(t));
+}
+
+function copyNextForAHK(btn) {
+  const list = getFilteredTargets().filter(t => !sentMap[t.key]);
+  if (!list.length) {
+    alert('남은 미발송 대상자가 없습니다.');
+    return;
+  }
+  const t = list[0];
+  const payload = `${t.chart}\t${buildSmsText(t)}`;
+  navigator.clipboard.writeText(payload).then(() => {
+    sentMap[t.key] = true;
+    saveSentMap();
+    renderTable();
+    const orig = btn.textContent;
+    btn.textContent = `✅ 복사됨: ${t.name} (${t.chart})`;
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+}
+
+function exportAHK() {
+  const list = getFilteredTargets().filter(t => !sentMap[t.key]);
+  if (!list.length) return alert('내보낼 미발송 대상자가 없습니다.');
+  // 한 줄에 한 명: 차트번호[TAB]환자명[TAB]항목[TAB]문자본문(\n 치환)
+  const lines = list.map(t => {
+    const msg = buildSmsText(t).replace(/\r?\n/g, '\\n').replace(/\t/g, ' ');
+    return `${t.chart}\t${t.name}\t${t.label}\t${msg}`;
+  });
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/plain;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '정기처치_AHK목록.txt';
+  a.click();
+}
+
+function copyAllCharts() {
+  const list = getFilteredTargets();
+  if (!list.length) return alert('복사할 대상자가 없습니다.');
+  const text = list.map(t => t.chart).join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    alert(`차트번호 ${list.length}건을 클립보드에 복사했습니다.`);
+  });
+}
+
+function exportCSV() {
+  const list = getFilteredTargets();
+  if (!list.length) return alert('내보낼 대상자가 없습니다.');
+  const rows = [['항목', '차트번호', '환자명', '성별', '나이', '최근내원일', '예정일', 'D-day', '발송완료']];
+  list.forEach(t => {
+    rows.push([t.label, t.chart, t.name, t.sex, t.age, t.visitStr, t.dueStr, t.diffDays, sentMap[t.key] ? 'Y' : 'N']);
+  });
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `정기처치_문자대상자_${fmtYMD(new Date())}.csv`;
+  a.click();
+}
+
+// 설정 모달
+function openSettings() {
+  const form = document.getElementById('rulesForm');
+  form.innerHTML = Object.entries(rules).map(([code, r]) => `
+    <div class="rule-row">
+      <div><strong>${r.label}</strong><div class="muted">${code}</div></div>
+      <div><input type="number" id="m_${code}" value="${r.months}" min="1" max="120" style="width:65px;"> 개월</div>
+      <div><textarea id="t_${code}" rows="2">${r.template}</textarea></div>
+    </div>
+  `).join('');
+  document.getElementById('settingsModal').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('open');
+}
+function saveSettings() {
+  for (const code of Object.keys(rules)) {
+    const m = Number(document.getElementById(`m_${code}`).value);
+    const t = document.getElementById(`t_${code}`).value;
+    if (m >= 1) rules[code].months = m;
+    rules[code].template = t;
+  }
+  localStorage.setItem(RULES_KEY, JSON.stringify(rules));
+  closeSettings();
+  recomputeAndRender();
+}
+function resetDefaultRules() {
+  if (!confirm('기본 주기와 문구로 되돌릴까요?')) return;
+  rules = JSON.parse(JSON.stringify(DEFAULT_RULES));
+  localStorage.removeItem(RULES_KEY);
+  openSettings();
+}
+</script>
+</body>
+</html>
