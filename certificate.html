@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>건강한장연합내과의원 · 진단서 문구·안정가료 기준 v1</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --border: #dfe4ea;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #0f766e;
+    --primary-light: #ccfbf1;
+    --accent: #2563eb;
+    --warn: #d97706;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  header .sub {
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 20px auto;
+    padding: 0 16px 44px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .section-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fill-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    align-items: end;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  .field input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(15,118,110,0.15);
+  }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.12s;
+    font-family: inherit;
+  }
+  button:hover { background: #f1f5f9; }
+  button.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  button.primary:hover { background: #0d635c; }
+  button.copied {
+    background: #16a34a !important;
+    border-color: #16a34a !important;
+    color: #fff !important;
+  }
+  .phrase-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 12px;
+  }
+  .phrase-card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px 14px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .phrase-card:hover {
+    border-color: #94a3b8;
+  }
+  .phrase-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .phrase-tag {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .phrase-body {
+    font-size: 13.5px;
+    color: #1e293b;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 10px 12px;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  .phrase-body .filled {
+    background: #ccfbf1;
+    color: #0f766e;
+    font-weight: 700;
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill-btn {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+  }
+  .pill-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .search-input {
+    padding: 6px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 13px;
+    width: 220px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #334155;
+  }
+  tbody tr {
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  tbody tr:hover {
+    background: #f0fdfa;
+  }
+  tbody tr.selected-row {
+    background: #ccfbf1;
+  }
+  .badge-days {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+  }
+  .muted { color: var(--muted); font-size: 12px; }
+  .tip-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-size: 12.5px;
+    color: #78350f;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+<nav class="top-nav"></nav>
+<script src="./suite-nav.js"></script>
+
+<header>
+  <div>
+    <h1>📋 진단서 소견 문구 · 안정가료 기준</h1>
+    <div class="sub">의사랑 ‘향후 치료에 대한 소견’란 바로 복사 · 아래 표에서 질환을 누르면 문구에 자동 반영됩니다</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div class="section-title">
+      <span>✍️ 진료실 복붙용 진단서 소견 문구 6종</span>
+      <span class="muted">빈칸을 채우지 않으면 ○○ 그대로 복사됩니다</span>
+    </div>
+
+    <div class="fill-bar">
+      <div class="field">
+        <label for="inDisease">진단명 (○○)</label>
+        <input id="inDisease" type="text" placeholder="예: 인플루엔자 A형" />
+      </div>
+      <div class="field">
+        <label for="inDays">안정가료·격리 일수</label>
+        <input id="inDays" type="text" placeholder="예: 5" />
+      </div>
+      <div class="field">
+        <label for="inStart">시작일 (발현일)</label>
+        <input id="inStart" type="date" />
+      </div>
+      <div class="field">
+        <label for="inEnd">종료·복귀일</label>
+        <input id="inEnd" type="date" />
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="btnToday">오늘부터 자동계산</button>
+        <button type="button" id="btnClear">초기화</button>
+      </div>
+    </div>
+
+    <div class="phrase-grid" id="phraseGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span>📊 내과 다빈도 질환별 타당 안정가료 기간</span>
+      <span class="muted">행을 클릭하면 위 진단명·일수에 자동 입력됩니다</span>
+    </div>
+
+    <div class="filter-bar">
+      <div class="pill-group" id="catFilters">
+        <button type="button" class="pill-btn active" data-cat="all">전체</button>
+        <button type="button" class="pill-btn" data-cat="resp">호흡기</button>
+        <button type="button" class="pill-btn" data-cat="gi">소화기·간</button>
+        <button type="button" class="pill-btn" data-cat="gu">비뇨기</button>
+        <button type="button" class="pill-btn" data-cat="neuro">피부·신경·이비인후</button>
+      </div>
+      <input class="search-input" id="searchDisease" type="text" placeholder="질환명·코드 검색 (예: 독감, J10)" />
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:26%;">질환 및 상태</th>
+            <th style="width:20%;">타당 기간</th>
+            <th style="width:38%;">격리·소견 근거 및 주의점</th>
+            <th style="width:16%;">빠른 적용</th>
+          </tr>
+        </thead>
+        <tbody id="diseaseBody"></tbody>
+      </table>
+    </div>
+
+    <div class="tip-box">
+      ※ 일반진단서(의료법 시행규칙 별지 제5호의2서식)에는 ‘진단주수’ 칸이 따로 없으므로 <b>‘향후 치료에 대한 소견’란</b>에 위 기간을 근거로 기재합니다.
+      단순 감기 등에 2주 이상 과다 기재하면 허위진단서 시비가 생길 수 있어, 긴 휴식이 필요해 보이면 <b>초진 기준 ○일 + 경과에 따라 재평가</b> 문구(4번)를 권합니다.
+    </div>
+  </div>
+</div>
+
+<script>
+const PHRASES = [
+  {
+    id: 'work',
+    title: '① 직장 병가 · 휴가용',
+    build: (v) => `상기 병명(${v.disease})으로 약 ${v.days}일간 안정가료 및 약물치료가 필요하며, 해당 기간 동안 통상적인 업무 수행이 어려울 것으로 판단됨.`
+  },
+  {
+    id: 'isolation',
+    title: '② 독감 · 감염병 격리용',
+    build: (v) => `상기 감염성 질환(${v.disease})으로 전염력 예방 및 회복을 위해 증상 발현일(${v.start})로부터 ${v.days}일간(${v.end}까지) 격리 및 안정가료가 필요함.`
+  },
+  {
+    id: 'school',
+    title: '③ 학교 결석 · 시험 · 예비군 연기용',
+    build: (v) => `상기 질환(${v.disease})에 의한 급성기 증상으로 인해 ${v.start}~${v.endNoYear}(${v.days}일간) 안정가료가 필요하여, 해당 기간 시험 응시·교육·훈련 등 정상적인 활동이 어려울 것으로 사료됨.`
+  },
+  {
+    id: 'reassess',
+    title: '④ 초진 · 기간 연장 가능성 유보용',
+    build: (v) => `상기 병명(${v.disease})으로 내원하여 약물치료 및 경과 관찰 중이며, 초진 기준 약 ${v.days}일간 안정가료를 요함. 향후 증상 호전 여부에 따라 치료 기간이 연장되거나 재평가가 필요할 수 있음.`
+  },
+  {
+    id: 'travel',
+    title: '⑤ 항공권 · 여행 취소 증빙용',
+    build: (v) => `상기 급성 질환(${v.disease})으로 인해 ${v.start}~${v.endNoYear} 기간 중 장거리 이동 및 여행 수행이 의학적으로 어려워 약 ${v.days}일간 안정가료를 권고함.`
+  },
+  {
+    id: 'return',
+    title: '⑥ 격리 해제 · 업무 복귀용',
+    build: (v) => `상기 질환(${v.disease})으로 격리 및 약물치료 후 현재 급성기 증상이 호전되어 전염 위험이 소실된 상태로 판단되며, ${v.end}부터 정상적인 업무·학업 복귀가 가능함.`
+  }
+];
+
+const DISEASES = [
+  { cat: 'resp', name: '일반 감기 · 급성 상기도감염', sub: 'J00 · 경증~중등증', days: '2~5일', defaultDays: '3', note: '고열·전신 쇠약 동반 시 최대 7일' },
+  { cat: 'resp', name: '인플루엔자 (독감)', sub: 'J10 · J11', days: '5~7일', defaultDays: '5', note: '증상 발현 후 5일 격리(해열 후 24시간) 기준' },
+  { cat: 'resp', name: '급성 편도염 · 기관지염', sub: 'J03 · J20 · 발열 동반', days: '3~7일', defaultDays: '5', note: '항생제·대증치료 기간 고려' },
+  { cat: 'resp', name: '폐렴', sub: 'J18 · 외래 / 입원', days: '외래 1~2주 / 입원 2~4주', defaultDays: '7', note: '고령·기저질환자 회복 지연 시 재평가' },
+  { cat: 'gi', name: '급성 장염 · 위장관염 (경구 가능)', sub: 'A09 · K52', days: '2~5일', defaultDays: '3', note: '수분·식이 조절 및 대증치료' },
+  { cat: 'gi', name: '급성 장염 (고열·심한 설사·수액)', sub: 'A09 · 수액치료 병행', days: '5~7일', defaultDays: '5', note: '약 1주 안정가료 타당' },
+  { cat: 'gi', name: '급성 위염 · 소화성 궤양', sub: 'K25 · K29 · 급성기', days: '3~7일', defaultDays: '5', note: '출혈·입원 치료 시 2~3주' },
+  { cat: 'gi', name: '게실염', sub: 'K57 · 항생제·보존적 치료', days: '1~2주', defaultDays: '7', note: '금식·항생제 반응 따라 조정' },
+  { cat: 'gi', name: '급성 A형 간염', sub: 'B15 · 법정감염병', days: '2~4주', defaultDays: '14', note: '황달 후 1주 또는 무황달 시 증상 발생 후 14일 격리' },
+  { cat: 'gu', name: '급성 방광염', sub: 'N30', days: '3~5일', defaultDays: '3', note: '항생제 투여 및 배뇨통 호전 기간' },
+  { cat: 'gu', name: '급성 신우신염', sub: 'N10', days: '1~2주', defaultDays: '7', note: '항생제 7~14일 투여 · 고열 고려' },
+  { cat: 'neuro', name: '대상포진', sub: 'B02 · 국소 / 안면·신경통', days: '1~2주 / 심한 경우 2~4주', defaultDays: '7', note: '수포 가피 형성까지 전염 주의 · 안면/고령 연장 가능' },
+  { cat: 'neuro', name: '이석증 · 전정신경염', sub: 'H81 · 급성 어지럼', days: '이석증 3~7일 / 전정신경염 1~2주', defaultDays: '5', note: '운전·고소작업 등 업무 특성 고려' }
+];
+
+const inDisease = document.getElementById('inDisease');
+const inDays = document.getElementById('inDays');
+const inStart = document.getElementById('inStart');
+const inEnd = document.getElementById('inEnd');
+const phraseGrid = document.getElementById('phraseGrid');
+const diseaseBody = document.getElementById('diseaseBody');
+const searchInput = document.getElementById('searchDisease');
+
+let activeCat = 'all';
+let selectedDiseaseName = '';
+
+function formatDotDate(iso) {
+  if (!iso) return '2026.○○.○○.';
+  const parts = iso.split('-');
+  if (parts.length !== 3) return '2026.○○.○○.';
+  return `${parts[0]}.${parts[1]}.${parts[2]}.`;
+}
+
+function formatDotNoYear(iso) {
+  if (!iso) return '○○.○○.';
+  const parts = iso.split('-');
+  if (parts.length !== 3) return '○○.○○.';
+  return `${parts[1]}.${parts[2]}.`;
+}
+
+function getVars() {
+  return {
+    disease: inDisease.value.trim() || '○○',
+    days: inDays.value.trim() || '○',
+    start: formatDotDate(inStart.value),
+    end: formatDotDate(inEnd.value),
+    endNoYear: formatDotNoYear(inEnd.value)
+  };
+}
+
+function renderPhrases() {
+  const v = getVars();
+  phraseGrid.innerHTML = '';
+  PHRASES.forEach((p) => {
+    const text = p.build(v);
+    const card = document.createElement('div');
+    card.className = 'phrase-card';
+
+    const head = document.createElement('div');
+    head.className = 'phrase-head';
+
+    const tag = document.createElement('span');
+    tag.className = 'phrase-tag';
+    tag.textContent = p.title;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'primary';
+    btn.textContent = '📋 문구 복사';
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = '✅ 복사됨';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = '📋 문구 복사';
+          btn.classList.remove('copied');
+        }, 1400);
+      });
+    });
+
+    head.appendChild(tag);
+    head.appendChild(btn);
+
+    const body = document.createElement('div');
+    body.className = 'phrase-body';
+    body.textContent = text;
+
+    card.appendChild(head);
+    card.appendChild(body);
+    phraseGrid.appendChild(card);
+  });
+}
+
+function renderDiseases() {
+  const q = searchInput.value.trim().toLowerCase();
+  diseaseBody.innerHTML = '';
+  const list = DISEASES.filter((d) => {
+    if (activeCat !== 'all' && d.cat !== activeCat) return false;
+    if (q && !(d.name.toLowerCase().includes(q) || d.sub.toLowerCase().includes(q) || d.note.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  list.forEach((d) => {
+    const tr = document.createElement('tr');
+    if (selectedDiseaseName === d.name) tr.className = 'selected-row';
+    tr.innerHTML = `
+      <td><strong>${d.name}</strong><br><span class="muted">${d.sub}</span></td>
+      <td><span class="badge-days">${d.days}</span></td>
+      <td>${d.note}</td>
+      <td><button type="button" class="apply-btn">적용 (${d.defaultDays}일)</button></td>
+    `;
+    const apply = () => {
+      selectedDiseaseName = d.name;
+      inDisease.value = d.name.split(' (')[0];
+      inDays.value = d.defaultDays;
+      if (inStart.value) calcEndFromStart();
+      renderPhrases();
+      renderDiseases();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    tr.addEventListener('click', apply);
+    diseaseBody.appendChild(tr);
+  });
+}
+
+function calcEndFromStart() {
+  const d = parseInt(inDays.value, 10);
+  if (!inStart.value || isNaN(d) || d < 1) return;
+  const dt = new Date(inStart.value + 'T00:00:00');
+  dt.setDate(dt.getDate() + Math.max(0, d - 1));
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const day = String(dt.getDate()).padStart(2, '0');
+  inEnd.value = `${y}-${m}-${day}`;
+}
+
+document.getElementById('btnToday').addEventListener('click', () => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  inStart.value = `${y}-${m}-${day}`;
+  if (!inDays.value.trim()) inDays.value = '5';
+  calcEndFromStart();
+  renderPhrases();
+});
+
+document.getElementById('btnClear').addEventListener('click', () => {
+  inDisease.value = '';
+  inDays.value = '';
+  inStart.value = '';
+  inEnd.value = '';
+  selectedDiseaseName = '';
+  renderPhrases();
+  renderDiseases();
+});
+
+[inDisease, inDays, inStart, inEnd].forEach((el) => {
+  el.addEventListener('input', () => {
+    if (el === inDays || el === inStart) calcEndFromStart();
+    renderPhrases();
+  });
+});
+
+document.querySelectorAll('#catFilters .pill-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#catFilters .pill-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCat = btn.dataset.cat;
+    renderDiseases();
+  });
+});
+
+searchInput.addEventListener('input', renderDiseases);
+
+renderPhrases();
+renderDiseases();
+</script>
+</body>
+</html>
