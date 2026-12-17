@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>건강한장연합내과의원 · 뿌리오 대량문자 엑셀 변환기 v1</title>
+<title>건강한장연합내과의원 · 뿌리오 대량문자 엑셀 변환기 v2</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
   :root {
@@ -25,6 +25,31 @@
     background: var(--bg);
     color: var(--text);
     line-height: 1.45;
+  }
+  .top-nav {
+    background: #0b5c56;
+    padding: 8px 24px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .top-nav a {
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    transition: all 0.12s;
+  }
+  .top-nav a:hover {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+  }
+  .top-nav a.active {
+    background: #fff;
+    color: var(--primary);
   }
   header {
     background: #fff;
@@ -131,13 +156,19 @@
 </head>
 <body>
 
+<nav class="top-nav">
+  <a href="./index.html">💉 정기처치 문자</a>
+  <a href="./lab.html">🧪 혈액검사 통보문</a>
+  <a href="./ppurio.html" class="active">📢 뿌리오 대량문자</a>
+</nav>
+
 <header>
   <div>
-    <h1>📨 뿌리오 대량문자 엑셀 변환기 <span class="vbadge">v1</span></h1>
-    <div class="sub">의사랑 환자현황 엑셀(.xls/.xlsx) → 뿌리오 업로드용 [이름 · 휴대폰] 변환 · PC 내부 처리(외부 전송 없음)</div>
+    <h1>📨 뿌리오 대량문자 엑셀 변환기 <span class="vbadge">v2</span></h1>
+    <div class="sub">의사랑 환자현황 엑셀(.xls/.xlsx) → 뿌리오 업로드용 [이름 · 휴대폰] 변환 · 마지막 파일 자동 기억</div>
   </div>
   <div style="display:flex; gap:8px;">
-    <a href="./" style="text-decoration:none;"><button>🏥 정기처치 조회기</button></a>
+    <button class="small" id="btnForgetSaved" style="display:none;" onclick="forgetSavedData()">🧹 기억 초기화</button>
   </div>
 </header>
 
@@ -244,8 +275,79 @@
 </div>
 
 <script>
+const DB_NAME = 'clinic_ppurio_sms_db';
+const STORE_NAME = 'saved_state';
+
 let rawPatients = [];
 let filteredList = [];
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+        req.result.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbGet(key) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbSet(key, val) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const req = tx.objectStore(STORE_NAME).put(val, key);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbClear() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const req = tx.objectStore(STORE_NAME).clear();
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function restoreLastFile() {
+  try {
+    const saved = await dbGet('lastSession');
+    if (saved && Array.isArray(saved.rawPatients) && saved.rawPatients.length) {
+      rawPatients = saved.rawPatients;
+      if (saved.minD && saved.maxD) {
+        document.getElementById('dateFrom').value = saved.minD;
+        document.getElementById('dateTo').value = saved.maxD;
+      }
+      document.getElementById('loadStatus').innerHTML = `💾 <strong>${saved.fileName}</strong> 자동 복원됨 (전체 ${rawPatients.length.toLocaleString()}건 · ${saved.savedAt || ''})`;
+      document.getElementById('workArea').style.display = 'block';
+      document.getElementById('btnForgetSaved').style.display = '';
+      buildNotice();
+      applyFilter();
+    }
+  } catch (e) { console.warn(e); }
+}
+
+async function forgetSavedData() {
+  if (!confirm('기억된 마지막 엑셀 데이터를 지울까요?')) return;
+  await dbClear();
+  document.getElementById('btnForgetSaved').style.display = 'none';
+  document.getElementById('loadStatus').textContent = '불러온 파일 없음';
+}
 
 const dz = document.getElementById('dropzone');
 dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
@@ -323,6 +425,17 @@ async function handleFile(file) {
       document.getElementById('dateFrom').value = minD;
       document.getElementById('dateTo').value = maxD;
     }
+    try {
+      await dbSet('lastSession', {
+        fileName: file.name,
+        minD: maxD ? minD : '',
+        maxD: maxD || '',
+        rawPatients,
+        savedAt: new Date().toLocaleString('ko-KR')
+      });
+      document.getElementById('btnForgetSaved').style.display = '';
+    } catch (e) { console.warn(e); }
+
     statusEl.innerHTML = `✅ <strong>${file.name}</strong> 불러오기 완료 (전체 ${rawPatients.length.toLocaleString()}건)`;
     document.getElementById('workArea').style.display = 'block';
     buildNotice();
@@ -462,6 +575,8 @@ function copyNotice(btn) {
     setTimeout(() => { btn.textContent = orig; }, 1200);
   });
 }
+
+restoreLastFile();
 </script>
 </body>
 </html>
