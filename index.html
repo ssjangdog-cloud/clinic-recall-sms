@@ -29,6 +29,31 @@
     color: var(--text);
     line-height: 1.45;
   }
+  .top-nav {
+    background: #0b5c56;
+    padding: 8px 24px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .top-nav a {
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    transition: all 0.12s;
+  }
+  .top-nav a:hover {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+  }
+  .top-nav a.active {
+    background: #fff;
+    color: var(--primary);
+  }
   header {
     background: var(--primary);
     color: #fff;
@@ -238,6 +263,12 @@
 </style>
 </head>
 <body>
+
+<nav class="top-nav">
+  <a href="./index.html" class="active">💉 정기처치 문자</a>
+  <a href="./lab.html">🧪 혈액검사 통보문</a>
+  <a href="./ppurio.html">📢 뿌리오 대량문자</a>
+</nav>
 
 <header>
   <div>

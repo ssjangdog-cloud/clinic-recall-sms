@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>건강한장연합내과의원 · 혈액검사 통보문 조회기 v1</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --border: #dfe4ea;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #0f766e;
+    --primary-light: #ccfbf1;
+    --accent: #2563eb;
+    --warn: #d97706;
+    --warn-bg: #fef3c7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --done-bg: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .top-nav {
+    background: #0b5c56;
+    padding: 8px 24px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .top-nav a {
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    transition: all 0.12s;
+  }
+  .top-nav a:hover {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+  }
+  .top-nav a.active {
+    background: #fff;
+    color: var(--primary);
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  header .sub {
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 20px auto;
+    padding: 0 16px 40px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .dropzone {
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    background: #f8fafc;
+    transition: all 0.15s;
+  }
+  .dropzone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  button, .btn {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.12s;
+  }
+  button:hover { background: #f1f5f9; }
+  button.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  button.primary:hover { background: #0d625b; }
+  button.accent {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  button.accent:hover { background: #1d4ed8; }
+  button.small {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+  button.copied {
+    background: #16a34a !important;
+    color: #fff !important;
+    border-color: #16a34a !important;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tab {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    background: #f1f5f9;
+    border: 1px solid transparent;
+  }
+  .tab.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 12px;
+  }
+  select, input[type="text"] {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .stat-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #fafafa;
+  }
+  .stat-box .label { font-size: 12px; color: var(--muted); }
+  .stat-box .val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #334155;
+    position: sticky;
+    top: 0;
+  }
+  tr.done {
+    background: var(--done-bg);
+    color: var(--muted);
+  }
+  tr.done td strong { color: var(--muted); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-ok { background: var(--primary-light); color: var(--primary); }
+  .badge-empty { background: var(--warn-bg); color: var(--warn); }
+  .badge-dup { background: var(--danger-bg); color: var(--danger); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .actions { display: flex; gap: 5px; flex-wrap: nowrap; }
+  .msg-preview {
+    max-width: 480px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #334155;
+    cursor: pointer;
+  }
+  .msg-preview.collapsed {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  tr.done .msg-preview { color: var(--muted); }
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 12px;
+    width: min(720px, 94vw);
+    max-height: 88vh;
+    overflow: auto;
+    padding: 20px;
+  }
+  textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="./index.html">💉 정기처치 문자</a>
+  <a href="./lab.html" class="active">🧪 혈액검사 통보문</a>
+  <a href="./ppurio.html">📢 뿌리오 대량문자</a>
+</nav>
+
+<header>
+  <div>
+    <h1>🧪 혈액검사 통보문 조회기 <span style="font-size:13px; background:#eff6ff; color:#2563eb; padding:2px 8px; border-radius:999px; vertical-align:middle;">v1</span></h1>
+    <div class="sub">구글 드라이브 통보문(.txt) + 환자목록(.txt) 오프라인 매칭 · 외부 전송 없음 · 폴더 자동 기억</div>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button onclick="openPasteModal()">📋 통보문 직접 붙여넣기</button>
+    <button onclick="clearSentHistory()" title="발송 완료 체크 기록 초기화">🗑️ 체크 초기화</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div id="dropzone" class="dropzone">
+      <div><strong>📁 구글 드라이브 폴더(<code>G:\내 드라이브</code>)를 한 번만 지정하면 매일 최신 통보문과 환자목록을 자동으로 찾습니다</strong></div>
+      <div class="muted" style="margin-top:4px;">통보문(<code>혈액검사 결과 통보문 (YYYY-MM-DD).txt</code>)과 환자목록(<code>MM-DD-YY_환자목록.txt</code>)을 함께 넣으면 차트번호가 자동 매칭됩니다.</div>
+      <div class="btn-row">
+        <button class="primary" id="btnReloadSaved" style="display:none;" onclick="reloadSavedFolder()">🔄 저장된 폴더에서 최신 파일 다시 읽기</button>
+        <button class="primary" id="btnPickFolder" onclick="pickAndRememberFolder()">📂 드라이브 폴더 선택 (자동 기억)</button>
+        <button onclick="document.getElementById('fileInput').click()">📄 파일 선택 (.txt)</button>
+        <button class="small" id="btnForgetSaved" style="display:none;" onclick="forgetSavedData()">🧹 기억 초기화</button>
+      </div>
+      <input type="file" id="fileInput" multiple accept=".txt" style="display:none">
+      <div id="loadStatus" class="muted" style="margin-top:10px;">불러온 파일 없음</div>
+    </div>
+  </div>
+
+  <div class="card" id="mainPanel" style="display:none;">
+    <div class="controls">
+      <div class="tabs" id="filterTabs">
+        <button class="tab active" data-filter="all">전체 보기</button>
+        <button class="tab" data-filter="has_result">검사결과 있음</button>
+        <button class="tab" data-filter="empty_only">안내항목 없음 (인사말만)</button>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="primary small" accesskey="n" onclick="copyNextForAHK(this)" title="미발송 첫 번째 환자의 [차트번호 + TAB + 문자내용]을 복사하고 완료 체크합니다 (단축키 Alt+N)">⚡ 다음 1건 AHK복사+완료 (Alt+N)</button>
+        <button class="accent small" onclick="exportAHK()">🤖 AHK용 목록 저장 (.txt)</button>
+        <button class="small" onclick="copyAllCharts()">📋 차트번호 일괄복사</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <label>검색:
+        <input type="text" id="searchInput" placeholder="이름 또는 차트번호" oninput="renderTable()">
+      </label>
+      <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+        <input type="checkbox" id="hideDone" onchange="renderTable()"> 발송완료 숨기기
+      </label>
+      <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+        <input type="checkbox" id="expandAll" onchange="renderTable()"> 통보문 전체 펼치기
+      </label>
+      <span class="muted" id="dateBadge" style="margin-left:auto;"></span>
+    </div>
+
+    <div class="summary-grid" id="summaryGrid"></div>
+  </div>
+
+  <div class="card" id="tableCard" style="display:none; padding:0; overflow:auto; max-height:68vh;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:42px; text-align:center;">완료</th>
+          <th style="width:44px; text-align:center;">#</th>
+          <th style="width:120px;">환자명</th>
+          <th style="width:95px;">차트번호</th>
+          <th style="width:110px;">상태</th>
+          <th>통보문 내용 <span class="muted" style="font-weight:400;">(클릭하면 펼쳐집니다)</span></th>
+          <th style="width:170px;">의사랑 작업</th>
+        </tr>
+      </thead>
+      <tbody id="resultBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 텍스트 직접 붙여넣기 모달 -->
+<div class="modal-backdrop" id="pasteModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0; font-size:17px;">📋 통보문 · 환자목록 직접 붙여넣기</h2>
+      <button onclick="closePasteModal()">닫기</button>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-weight:700; font-size:13px;">1) 혈액검사 결과 통보문 내용 (메일 본문 또는 .txt 내용)</label>
+      <textarea id="pasteReportText" rows="9" placeholder="=== 권갑희 ===&#10;권갑희님 검사 결과 안내드립니다.&#10;..."></textarea>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-weight:700; font-size:13px;">2) 환자목록 (선택사항 · <code>이름 차트번호</code> 형식)</label>
+      <textarea id="pasteListText" rows="4" placeholder="권갑희 444&#10;김동건 36327&#10;..."></textarea>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button onclick="closePasteModal()">취소</button>
+      <button class="primary" onclick="applyPastedText()">불러오기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_NAME = 'clinic_lab_sms_db';
+const STORE_NAME = 'saved_state';
+const SENT_PREFIX = 'clinic_lab_sent_v1_';
+
+let currentItems = [];
+let currentFilter = 'all';
+let currentDateKey = '';
+let currentReportName = '';
+let currentListName = '';
+let rawReportText = '';
+let rawListText = '';
+let savedDirHandle = null;
+
+// ---------------- IndexedDB 폴더·세션 기억 ----------------
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+        req.result.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbGet(key) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbSet(key, val) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const req = tx.objectStore(STORE_NAME).put(val, key);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbClear() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const req = tx.objectStore(STORE_NAME).clear();
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+// ---------------- 유틸 & 파싱 ----------------
+function getSentKey() {
+  return SENT_PREFIX + (currentDateKey || 'latest');
+}
+
+function getSentSet() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(getSentKey()) || '[]'));
+  } catch { return new Set(); }
+}
+
+function saveSentSet(set) {
+  localStorage.setItem(getSentKey(), JSON.stringify([...set]));
+}
+
+function clearSentHistory() {
+  if (!confirm('현재 불러온 날짜의 발송 완료 체크를 모두 초기화할까요?')) return;
+  localStorage.removeItem(getSentKey());
+  renderTable();
+}
+
+function parsePatientListText(text) {
+  // "권갑희 444" 또는 "권갑희\t444" 형태 지원, 동명이인은 큐로 보관
+  const map = new Map();
+  const lines = (text || '').split(/\r?\n/);
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    const m = line.match(/^(.+?)[\s,\t]+(\d+)$/);
+    if (m) {
+      const name = m[1].trim();
+      const chart = m[2].trim();
+      if (!map.has(name)) map.set(name, []);
+      map.get(name).push(chart);
+    }
+  }
+  return map;
+}
+
+function parseReportText(reportText, listText, reportFilename) {
+  const listMap = parsePatientListText(listText);
+  const usedIndexMap = new Map();
+  const nameCounts = new Map();
+
+  // 날짜 추출 (예: 혈액검사 결과 통보문 (2026-12-17).txt)
+  let dateKey = '';
+  const dm = (reportFilename || '').match(/(\d{4}-\d{2}-\d{2})/);
+  if (dm) dateKey = dm[1];
+  else {
+    const d = new Date();
+    dateKey = d.toISOString().slice(0, 10);
+  }
+  currentDateKey = dateKey;
+
+  const normalized = (reportText || '').replace(/\r\n/g, '\n');
+  // === 이름 === 기준 분리
+  const blocks = normalized.split(/(?=^===\s*.+?\s*===\s*$)/m);
+  const parsed = [];
+
+  for (const blk of blocks) {
+    const trimmedBlk = blk.trim();
+    const headerMatch = trimmedBlk.match(/^===\s*(.+?)\s*===\s*\n([\s\S]*)$/);
+    if (!headerMatch) continue;
+
+    const name = headerMatch[1].trim();
+    let body = headerMatch[2]
+      .replace(/[─]{10,}/g, '')
+      .trim();
+
+    // 차트번호 매칭 (동명이인 순서대로)
+    const charts = listMap.get(name) || [];
+    const usedIdx = usedIndexMap.get(name) || 0;
+    const chart = charts[usedIdx] || (charts.length > 0 ? charts[0] : '');
+    usedIndexMap.set(name, usedIdx + 1);
+
+    nameCounts.set(name, (nameCounts.get(name) || 0) + 1);
+
+    // 실제 검사 결과 항목(1. ...)이 있는지 확인
+    const hasResult = /(?:^|\n)\s*1\.\s+/.test(body);
+
+    parsed.push({
+      seq: parsed.length + 1,
+      name,
+      chart,
+      body,
+      hasResult,
+      key: `${dateKey}|${name}|${chart || 'nochart'}|${parsed.length + 1}`
+    });
+  }
+
+  for (const item of parsed) {
+    item.isDupName = (nameCounts.get(item.name) || 0) > 1;
+  }
+  return parsed;
+}
+
+function extractReportDateFromName(filename) {
+  const m = filename.match(/혈액검사\s*결과\s*통보문\s*\((\d{4}-\d{2}-\d{2})\)\.txt$/i);
+  return m ? m[1] : null;
+}
+
+function extractListDateFromName(filename) {
+  // 예: 12-16-26_환자목록.txt -> 2026-12-16
+  const m = filename.match(/(\d{2})-(\d{2})-(\d{2})_환자목록\.txt$/i);
+  if (!m) return null;
+  return `20${m[3]}-${m[1]}-${m[2]}`;
+}
+
+// ---------------- 파일 로드 처리 ----------------
+async function handleFiles(fileList, sourceLabel = '') {
+  const files = Array.from(fileList || []).filter(f => f.name.toLowerCase().endsWith('.txt'));
+  if (!files.length) {
+    alert('통보문(.txt) 또는 환자목록(.txt) 파일을 선택해 주세요.');
+    return;
+  }
+
+  // 통보문 파일과 환자목록 파일 분류 (각각 가장 최신 날짜 우선)
+  let reportCandidates = [];
+  let listCandidates = [];
+
+  for (const f of files) {
+    const rDate = extractReportDateFromName(f.name);
+    const lDate = extractListDateFromName(f.name);
+    if (rDate || f.name.includes('통보문')) {
+      reportCandidates.push({ file: f, date: rDate || '', mtime: f.lastModified || 0 });
+    } else if (lDate || f.name.includes('환자목록')) {
+      listCandidates.push({ file: f, date: lDate || '', mtime: f.lastModified || 0 });
+    } else {
+      // 내용으로 판별
+      const txt = await f.text();
+      if (txt.includes('===') && txt.includes('검사 결과')) {
+        reportCandidates.push({ file: f, date: '', mtime: f.lastModified || 0, text: txt });
+      } else {
+        listCandidates.push({ file: f, date: '', mtime: f.lastModified || 0, text: txt });
+      }
+    }
+  }
+
+  reportCandidates.sort((a, b) => (b.date.localeCompare(a.date)) || (b.mtime - a.mtime));
+  listCandidates.sort((a, b) => (b.date.localeCompare(a.date)) || (b.mtime - a.mtime));
+
+  if (reportCandidates.length > 0) {
+    const picked = reportCandidates[0];
+    rawReportText = picked.text || await picked.file.text();
+    currentReportName = picked.file.name;
+  }
+  if (listCandidates.length > 0) {
+    const picked = listCandidates[0];
+    rawListText = picked.text || await picked.file.text();
+    currentListName = picked.file.name;
+  }
+
+  if (!rawReportText) {
+    alert('혈액검사 결과 통보문(.txt) 파일을 찾지 못했습니다.');
+    return;
+  }
+
+  await applyLoadedData(sourceLabel);
+}
+
+async function applyLoadedData(sourceLabel = '') {
+  currentItems = parseReportText(rawReportText, rawListText, currentReportName);
+  if (!currentItems.length) {
+    alert('통보문에서 "=== 환자명 ===" 형식을 찾지 못했습니다.');
+    return;
+  }
+
+  // 세션 저장
+  try {
+    await dbSet('lastSession', {
+      reportName: currentReportName,
+      listName: currentListName,
+      reportText: rawReportText,
+      listText: rawListText,
+      savedAt: new Date().toLocaleString('ko-KR')
+    });
+  } catch (e) { console.warn(e); }
+
+  updateStatusUI(sourceLabel);
+  document.getElementById('mainPanel').style.display = '';
+  document.getElementById('tableCard').style.display = '';
+  document.getElementById('btnForgetSaved').style.display = '';
+  renderTable();
+}
+
+function updateStatusUI(extra = '') {
+  const matched = currentItems.filter(x => x.chart).length;
+  const parts = [];
+  if (currentReportName) parts.push(`통보문: <strong>${escapeHtml(currentReportName)}</strong>`);
+  if (currentListName) parts.push(`환자목록: <strong>${escapeHtml(currentListName)}</strong>`);
+  else parts.push(`<span style="color:#d97706;">환자목록 미첨부 (이름으로 매칭 가능)</span>`);
+  parts.push(`총 ${currentItems.length}명 (차트번호 매칭 ${matched}명)`);
+  if (extra) parts.push(extra);
+  document.getElementById('loadStatus').innerHTML = parts.join(' · ');
+  document.getElementById('dateBadge').textContent = currentDateKey ? `기준일: ${currentDateKey}` : '';
+}
+
+// ---------------- 폴더 기억 기능 ----------------
+async function pickAndRememberFolder() {
+  if (!window.showDirectoryPicker) {
+    alert('이 브라우저에서는 폴더 기억이 지원되지 않습니다. "파일 선택 (.txt)"을 이용해 주세요.');
+    return;
+  }
+  try {
+    const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+    savedDirHandle = dirHandle;
+    await dbSet('dirHandle', dirHandle);
+    document.getElementById('btnReloadSaved').style.display = '';
+    document.getElementById('btnForgetSaved').style.display = '';
+    await readFromDirHandle(dirHandle);
+  } catch (e) {
+    if (e.name !== 'AbortError') alert('폴더 열기 오류: ' + e.message);
+  }
+}
+
+async function reloadSavedFolder() {
+  if (!savedDirHandle) return;
+  try {
+    let perm = await savedDirHandle.queryPermission({ mode: 'read' });
+    if (perm !== 'granted') {
+      perm = await savedDirHandle.requestPermission({ mode: 'read' });
+    }
+    if (perm !== 'granted') {
+      alert('폴더 읽기 권한이 필요합니다.');
+      return;
+    }
+    await readFromDirHandle(savedDirHandle);
+  } catch (e) {
+    alert('저장된 폴더를 다시 읽지 못했습니다: ' + e.message);
+  }
+}
+
+async function readFromDirHandle(dirHandle) {
+  const files = [];
+  for await (const entry of dirHandle.values()) {
+    if (entry.kind === 'file' && entry.name.toLowerCase().endsWith('.txt')) {
+      if (entry.name.includes('통보문') || entry.name.includes('환자목록')) {
+        files.push(await entry.getFile());
+      }
+    }
+  }
+  if (!files.length) {
+    alert('선택한 폴더에서 통보문 또는 환자목록(.txt) 파일을 찾지 못했습니다.');
+    return;
+  }
+  await handleFiles(files, '📂 폴더 자동 로드');
+}
+
+async function restoreSavedOnBoot() {
+  try {
+    const dir = await dbGet('dirHandle');
+    if (dir) {
+      savedDirHandle = dir;
+      document.getElementById('btnReloadSaved').style.display = '';
+      document.getElementById('btnForgetSaved').style.display = '';
+      const perm = await dir.queryPermission({ mode: 'read' });
+      if (perm === 'granted') {
+        await readFromDirHandle(dir);
+        return;
+      }
+    }
+    const last = await dbGet('lastSession');
+    if (last && last.reportText) {
+      currentReportName = last.reportName || '이전 통보문';
+      currentListName = last.listName || '';
+      rawReportText = last.reportText;
+      rawListText = last.listText || '';
+      await applyLoadedData(`💾 마지막 작업 복원 (${last.savedAt || ''})`);
+    }
+  } catch (e) { console.warn(e); }
+}
+
+async function forgetSavedData() {
+  if (!confirm('기억된 드라이브 폴더와 마지막 불러온 데이터를 지울까요?')) return;
+  await dbClear();
+  savedDirHandle = null;
+  document.getElementById('btnReloadSaved').style.display = 'none';
+  document.getElementById('btnForgetSaved').style.display = 'none';
+  document.getElementById('loadStatus').textContent = '불러온 파일 없음';
+}
+
+// ---------------- 렌더링 & 필터 ----------------
+function getFilteredItems() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const hideDone = document.getElementById('hideDone').checked;
+  const sentSet = getSentSet();
+
+  return currentItems.filter(item => {
+    if (currentFilter === 'has_result' && !item.hasResult) return false;
+    if (currentFilter === 'empty_only' && item.hasResult) return false;
+    if (hideDone && sentSet.has(item.key)) return false;
+    if (q) {
+      const hay = `${item.name} ${item.chart}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderSummary() {
+  const sentSet = getSentSet();
+  const total = currentItems.length;
+  const hasRes = currentItems.filter(x => x.hasResult).length;
+  const emptyOnly = total - hasRes;
+  const doneCount = currentItems.filter(x => sentSet.has(x.key)).length;
+
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="stat-box"><div class="label">전체 환자</div><div class="val">${total}명</div></div>
+    <div class="stat-box"><div class="label">검사결과 있음</div><div class="val" style="color:var(--primary);">${hasRes}명</div></div>
+    <div class="stat-box"><div class="label">안내항목 없음</div><div class="val" style="color:var(--warn);">${emptyOnly}명</div></div>
+    <div class="stat-box"><div class="label">발송 완료</div><div class="val" style="color:var(--accent);">${doneCount}명</div></div>
+  `;
+}
+
+function renderTable() {
+  renderSummary();
+  const list = getFilteredItems();
+  const sentSet = getSentSet();
+  const expandAll = document.getElementById('expandAll').checked;
+  const tbody = document.getElementById('resultBody');
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--muted);">표시할 환자가 없습니다.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(item => {
+    const isDone = sentSet.has(item.key);
+    const statusBadges = [];
+    if (item.hasResult) statusBadges.push(`<span class="badge badge-ok">결과있음</span>`);
+    else statusBadges.push(`<span class="badge badge-empty">안내항목 없음</span>`);
+    if (item.isDupName) statusBadges.push(`<span class="badge badge-dup">동명이인</span>`);
+
+    const chartBtnLabel = item.chart ? '차트복사' : '이름복사';
+    const chartVal = item.chart || item.name;
+
+    return `
+      <tr class="${isDone ? 'done' : ''}">
+        <td style="text-align:center;">
+          <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleDone('${escapeAttr(item.key)}')">
+        </td>
+        <td style="text-align:center;" class="muted">${item.seq}</td>
+        <td><strong>${escapeHtml(item.name)}</strong></td>
+        <td>${item.chart ? `<code>${escapeHtml(item.chart)}</code>` : `<span class="muted">미매칭</span>`}</td>
+        <td>${statusBadges.join(' ')}</td>
+        <td>
+          <div class="msg-preview ${expandAll ? '' : 'collapsed'}" onclick="this.classList.toggle('collapsed')">${escapeHtml(item.body)}</div>
+        </td>
+        <td>
+          <div class="actions">
+            <button class="small primary" onclick="copyText('${escapeAttr(chartVal)}', this)">${chartBtnLabel}</button>
+            <button class="small" onclick="copyMsgByKey('${escapeAttr(item.key)}', this)">문자복사</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function toggleDone(key) {
+  const sentSet = getSentSet();
+  if (sentSet.has(key)) sentSet.delete(key);
+  else sentSet.add(key);
+  saveSentSet(sentSet);
+  renderTable();
+}
+
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    if (btn) {
+      const orig = btn.textContent;
+      btn.classList.add('copied');
+      btn.textContent = '복사됨!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.textContent = orig;
+      }, 900);
+    }
+  } catch (e) {
+    alert('클립보드 복사 실패: ' + e.message);
+  }
+}
+
+function copyMsgByKey(key, btn) {
+  const item = currentItems.find(x => x.key === key);
+  if (item) copyText(item.body, btn);
+}
+
+async function copyNextForAHK(btn) {
+  const sentSet = getSentSet();
+  const list = getFilteredItems().filter(x => !sentSet.has(x.key));
+  if (!list.length) {
+    alert('미발송 환자가 없습니다.');
+    return;
+  }
+  const target = list[0];
+  const idPart = target.chart || target.name;
+  const payload = `${idPart}\t${target.body}`;
+  await copyText(payload, btn);
+  sentSet.add(target.key);
+  saveSentSet(sentSet);
+  renderTable();
+}
+
+function exportAHK() {
+  const sentSet = getSentSet();
+  const list = getFilteredItems().filter(x => !sentSet.has(x.key));
+  if (!list.length) {
+    alert('내보낼 미발송 환자가 없습니다.');
+    return;
+  }
+  const lines = list.map(x => `${x.chart || x.name}\t${x.name}\t${x.body.replace(/\r?\n/g, '\\n')}`);
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `혈액검사_AHK목록_${currentDateKey || 'today'}.txt`;
+  a.click();
+}
+
+async function copyAllCharts() {
+  const charts = getFilteredItems().map(x => x.chart || x.name);
+  if (!charts.length) return;
+  await navigator.clipboard.writeText(charts.join('\n'));
+  alert(`표시된 ${charts.length}명의 차트번호(또는 이름)를 복사했습니다.`);
+}
+
+// ---------------- 붙여넣기 모달 ----------------
+function openPasteModal() {
+  document.getElementById('pasteReportText').value = rawReportText || '';
+  document.getElementById('pasteListText').value = rawListText || '';
+  document.getElementById('pasteModal').classList.add('open');
+}
+function closePasteModal() {
+  document.getElementById('pasteModal').classList.remove('open');
+}
+async function applyPastedText() {
+  const rep = document.getElementById('pasteReportText').value.trim();
+  const lst = document.getElementById('pasteListText').value.trim();
+  if (!rep) {
+    alert('통보문 내용을 붙여넣어 주세요.');
+    return;
+  }
+  rawReportText = rep;
+  rawListText = lst;
+  currentReportName = '직접 붙여넣은 통보문';
+  currentListName = lst ? '직접 붙여넣은 환자목록' : '';
+  closePasteModal();
+  await applyLoadedData('📋 직접 붙여넣기');
+}
+
+// ---------------- HTML 이스케이프 & 이벤트 ----------------
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+function escapeAttr(s) {
+  return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+document.getElementById('fileInput').addEventListener('change', e => {
+  if (e.target.files.length) handleFiles(e.target.files);
+});
+
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+});
+
+document.querySelectorAll('#filterTabs .tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#filterTabs .tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderTable();
+  });
+});
+
+restoreSavedOnBoot();
+</script>
+</body>
+</html>
