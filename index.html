@@ -241,7 +241,7 @@
 
 <header>
   <div>
-    <h1>🏥 정기처치 문자 대상자 조회기 <span style="font-size:13px; background:#eff6ff; color:#2563eb; padding:2px 8px; border-radius:999px; vertical-align:middle;">v4</span></h1>
+    <h1>🏥 정기처치 문자 대상자 조회기 <span style="font-size:13px; background:#eff6ff; color:#2563eb; padding:2px 8px; border-radius:999px; vertical-align:middle;">v5</span></h1>
     <div class="sub">의사랑 처방조회 엑셀(.xls) 오프라인 분석 · 외부 전송 없음 · 폴더·파일 자동 기억</div>
   </div>
   <div style="display:flex; gap:8px; align-items:center;">
@@ -362,18 +362,53 @@ const DEFAULT_RULES = {
 };
 
 const RULES_KEY = 'clinic_recall_rules_v2';
+const IGNORE_AUTO_CODES = new Set(['phbv3']);
 let rules = loadRules();
 let rawRecords = []; // { chart, name, rrn, sex, visitDate, code }
 let computedTargets = [];
 let currentRange = 'nextweek';
 let sentMap = loadSentMap();
 
+function escapeHtml(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 function loadRules() {
   try {
     const saved = localStorage.getItem(RULES_KEY);
-    if (saved) return { ...DEFAULT_RULES, ...JSON.parse(saved) };
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const merged = {};
+      for (const [k, v] of Object.entries(DEFAULT_RULES)) {
+        merged[k] = { ...v, ...(parsed[k] || {}) };
+      }
+      for (const [k, v] of Object.entries(parsed)) {
+        if (!merged[k]) merged[k] = v;
+      }
+      return merged;
+    }
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_RULES));
+}
+
+function ensureRulesForRecords(records) {
+  const added = [];
+  for (const rec of records) {
+    const code = rec.code;
+    if (!code || IGNORE_AUTO_CODES.has(code) || rules[code]) continue;
+    rules[code] = {
+      label: code,
+      months: 6,
+      excludeIfLater: [],
+      autoAdded: true,
+      template: `안녕하세요. {이름}님 ${code} 처치·검사 시기가 되어 안내드립니다. 내원 편하신 날 방문해 주세요.\n- 건강한장연합내과의원`
+    };
+    added.push(code);
+  }
+  if (added.length) {
+    localStorage.setItem(RULES_KEY, JSON.stringify(rules));
+  }
+  return added;
 }
 
 function loadSentMap() {
@@ -566,13 +601,9 @@ dz.addEventListener('drop', e => {
   handleFiles(e.dataTransfer.files);
 });
 
-function finishLoadUI(loadedNames, restoredAtText = '') {
-  const suffix = restoredAtText ? ` · 💾 ${restoredAtText}` : '';
-  document.getElementById('loadStatus').innerHTML =
-    `✅ <strong>${loadedNames.length}개 파일</strong> · 총 <strong>${rawRecords.length}건</strong> 로드됨 (${loadedNames.join(', ')})${suffix}`;
-  document.getElementById('mainPanel').style.display = 'block';
-
+function populateCodeFilter() {
   const sel = document.getElementById('codeFilter');
+  const prev = sel.value;
   sel.innerHTML = '<option value="ALL">전체 항목</option>';
   Object.keys(rules).forEach(code => {
     const opt = document.createElement('option');
@@ -580,7 +611,19 @@ function finishLoadUI(loadedNames, restoredAtText = '') {
     opt.textContent = `${rules[code].label} (${code}, ${rules[code].months}개월)`;
     sel.appendChild(opt);
   });
+  if (prev && rules[prev]) sel.value = prev;
+}
 
+function finishLoadUI(loadedNames, restoredAtText = '', addedCodes = []) {
+  const suffix = restoredAtText ? ` · 💾 ${restoredAtText}` : '';
+  const addedBadge = addedCodes.length
+    ? `<div style="margin-top:6px; color:#1d4ed8;">🆕 새 코드 자동 추가됨 (기본 6개월): <strong>${addedCodes.map(escapeHtml).join(', ')}</strong> · 상단 [⚙️ 주기 · 문자문구 설정]에서 이름·개월수·문구를 바꿀 수 있습니다.</div>`
+    : '';
+  document.getElementById('loadStatus').innerHTML =
+    `✅ <strong>${loadedNames.length}개 파일</strong> · 총 <strong>${rawRecords.length}건</strong> 로드됨 (${loadedNames.map(escapeHtml).join(', ')})${suffix}${addedBadge}`;
+  document.getElementById('mainPanel').style.display = 'block';
+
+  populateCodeFilter();
   recomputeAndRender();
 }
 
@@ -635,6 +678,7 @@ async function handleFiles(fileList) {
     }
   }
 
+  const addedCodes = ensureRulesForRecords(rawRecords);
   const nowStr = new Date().toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   await idbSet('lastSession', {
     savedAt: nowStr,
@@ -644,7 +688,7 @@ async function handleFiles(fileList) {
     }))
   });
   updateRememberUI(true);
-  finishLoadUI(loadedNames, `방금 기억함 (${nowStr})`);
+  finishLoadUI(loadedNames, `방금 기억함 (${nowStr})`, addedCodes);
 }
 
 // 페이지 시작 시 기억된 폴더 및 마지막 파일 복원
@@ -656,7 +700,8 @@ async function handleFiles(fileList) {
       ...r,
       visitDate: parseYMD(r.visitStr)
     })).filter(r => r.visitDate);
-    finishLoadUI(last.loadedNames || [], `이전 실행 데이터 복원 (${last.savedAt || ''})`);
+    const addedCodes = ensureRulesForRecords(rawRecords);
+    finishLoadUI(last.loadedNames || [], `이전 실행 데이터 복원 (${last.savedAt || ''})`, addedCodes);
   }
   updateRememberUI(!!(last && last.records && last.records.length));
 
@@ -930,33 +975,81 @@ function exportCSV() {
 // 설정 모달
 function openSettings() {
   const form = document.getElementById('rulesForm');
-  form.innerHTML = Object.entries(rules).map(([code, r]) => `
-    <div class="rule-row">
-      <div><strong>${r.label}</strong><div class="muted">${code}</div></div>
-      <div><input type="number" id="m_${code}" value="${r.months}" min="1" max="120" style="width:65px;"> 개월</div>
-      <div><textarea id="t_${code}" rows="2">${r.template}</textarea></div>
+  const rowsHtml = Object.entries(rules).map(([code, r]) => {
+    const isCustom = !DEFAULT_RULES[code];
+    const autoBadge = r.autoAdded ? '<span style="font-size:11px; background:#eff6ff; color:#2563eb; padding:1px 5px; border-radius:4px; margin-left:4px;">자동</span>' : '';
+    const delBtn = isCustom ? `<button type="button" class="small" style="margin-top:4px; color:#dc2626;" onclick="deleteCustomRule('${escapeHtml(code)}')">삭제</button>` : '';
+    return `
+      <div class="rule-row" data-code="${escapeHtml(code)}">
+        <div>
+          <input type="text" class="rule-label" value="${escapeHtml(r.label)}" style="width:100px; font-weight:700; padding:4px 6px; border:1px solid var(--border); border-radius:6px; font-size:12px;">
+          <div class="muted" style="margin-top:3px;">${escapeHtml(code)}${autoBadge}</div>
+          ${delBtn}
+        </div>
+        <div><input type="number" class="rule-months" value="${r.months}" min="1" max="120" style="width:60px; padding:4px 6px; border:1px solid var(--border); border-radius:6px;"> 개월</div>
+        <div><textarea class="rule-template" rows="2">${escapeHtml(r.template)}</textarea></div>
+      </div>
+    `;
+  }).join('');
+
+  const addBox = `
+    <div style="margin-top:12px; padding:10px; background:#f8fafc; border:1px dashed var(--border); border-radius:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:12px;">+ 새 코드 직접 추가:</strong>
+      <input type="text" id="newRuleCode" placeholder="사용자코드 (예: 싱그릭스)" style="width:140px; padding:4px 8px; border:1px solid var(--border); border-radius:6px; font-size:12px;">
+      <input type="text" id="newRuleLabel" placeholder="표시 이름 (생략 시 코드)" style="width:135px; padding:4px 8px; border:1px solid var(--border); border-radius:6px; font-size:12px;">
+      <input type="number" id="newRuleMonths" value="6" min="1" max="120" style="width:58px; padding:4px 6px; border:1px solid var(--border); border-radius:6px; font-size:12px;"> <span class="muted">개월</span>
+      <button type="button" class="small primary" onclick="addCustomRule()">추가</button>
     </div>
-  `).join('');
+  `;
+
+  form.innerHTML = rowsHtml + addBox;
   document.getElementById('settingsModal').classList.add('open');
 }
 function closeSettings() {
   document.getElementById('settingsModal').classList.remove('open');
 }
+function addCustomRule() {
+  const code = document.getElementById('newRuleCode').value.trim();
+  const label = document.getElementById('newRuleLabel').value.trim() || code;
+  const months = Math.max(1, Number(document.getElementById('newRuleMonths').value) || 6);
+  if (!code) return alert('사용자코드를 입력해 주세요.');
+  if (rules[code]) return alert('이미 등록된 코드입니다.');
+  rules[code] = {
+    label,
+    months,
+    excludeIfLater: [],
+    template: `안녕하세요. {이름}님 ${label} 처치·검사 시기가 되어 안내드립니다. 내원 편하신 날 방문해 주세요.\n- 건강한장연합내과의원`
+  };
+  localStorage.setItem(RULES_KEY, JSON.stringify(rules));
+  openSettings();
+}
+function deleteCustomRule(code) {
+  if (!confirm(`"${code}" 항목을 목록에서 삭제할까요?`)) return;
+  delete rules[code];
+  localStorage.setItem(RULES_KEY, JSON.stringify(rules));
+  openSettings();
+}
 function saveSettings() {
-  for (const code of Object.keys(rules)) {
-    const m = Number(document.getElementById(`m_${code}`).value);
-    const t = document.getElementById(`t_${code}`).value;
+  document.querySelectorAll('#rulesForm .rule-row').forEach(row => {
+    const code = row.dataset.code;
+    if (!rules[code]) return;
+    const lbl = row.querySelector('.rule-label').value.trim();
+    const m = Number(row.querySelector('.rule-months').value);
+    const t = row.querySelector('.rule-template').value;
+    if (lbl) rules[code].label = lbl;
     if (m >= 1) rules[code].months = m;
     rules[code].template = t;
-  }
+  });
   localStorage.setItem(RULES_KEY, JSON.stringify(rules));
   closeSettings();
+  populateCodeFilter();
   recomputeAndRender();
 }
 function resetDefaultRules() {
-  if (!confirm('기본 주기와 문구로 되돌릴까요?')) return;
+  if (!confirm('기본 8개 항목의 주기와 문구로 되돌릴까요? (자동·직접 추가한 항목도 초기화됩니다)')) return;
   rules = JSON.parse(JSON.stringify(DEFAULT_RULES));
   localStorage.removeItem(RULES_KEY);
+  populateCodeFilter();
   openSettings();
 }
 </script>
