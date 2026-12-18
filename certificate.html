@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>건강한장연합내과의원 · 진단서 문구·안정가료 기준 v1</title>
+<title>건강한장연합내과의원 · 진단서 문구·안정가료 기준 v2</title>
 <style>
   :root {
     --bg: #f5f7fa;
@@ -162,6 +162,7 @@
     padding: 10px 12px;
     line-height: 1.6;
     word-break: keep-all;
+    white-space: pre-line;
   }
   .phrase-body .filled {
     background: #ccfbf1;
@@ -264,8 +265,8 @@
 <div class="container">
   <div class="card">
     <div class="section-title">
-      <span>✍️ 진료실 복붙용 진단서 소견 문구 6종</span>
-      <span class="muted">빈칸을 채우지 않으면 ○○ 그대로 복사됩니다</span>
+      <span>✍️ 진료실 복붙용 진단서 소견 문구</span>
+      <span class="muted">빈칸을 채우지 않으면 ○○ 그대로 복사됩니다 · 비급여 금액은 의원 기준에 맞게 수정해 쓰세요</span>
     </div>
 
     <div class="fill-bar">
@@ -278,7 +279,11 @@
         <input id="inDays" type="text" placeholder="예: 5" />
       </div>
       <div class="field">
-        <label for="inStart">시작일 (발현일)</label>
+        <label for="inCount">용종 개수 (○개)</label>
+        <input id="inCount" type="text" placeholder="예: 2" />
+      </div>
+      <div class="field">
+        <label for="inStart">진료·시작일</label>
         <input id="inStart" type="date" />
       </div>
       <div class="field">
@@ -288,6 +293,16 @@
       <div style="display:flex; gap:6px;">
         <button type="button" id="btnToday">오늘부터 자동계산</button>
         <button type="button" id="btnClear">초기화</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="pill-group" id="phraseFilters">
+        <button type="button" class="pill-btn active" data-pcat="all">전체 (18)</button>
+        <button type="button" class="pill-btn" data-pcat="general">일반·병가·격리 (6)</button>
+        <button type="button" class="pill-btn" data-pcat="flu">독감·수액 (3)</button>
+        <button type="button" class="pill-btn" data-pcat="endo">위·대장 내시경 (6)</button>
+        <button type="button" class="pill-btn" data-pcat="welfare">차상위·동사무소 (3)</button>
       </div>
     </div>
 
@@ -336,33 +351,111 @@
 const PHRASES = [
   {
     id: 'work',
+    cat: 'general',
     title: '① 직장 병가 · 휴가용',
     build: (v) => `상기 병명(${v.disease})으로 약 ${v.days}일간 안정가료 및 약물치료가 필요하며, 해당 기간 동안 통상적인 업무 수행이 어려울 것으로 판단됨.`
   },
   {
     id: 'isolation',
+    cat: 'general',
     title: '② 독감 · 감염병 격리용',
     build: (v) => `상기 감염성 질환(${v.disease})으로 전염력 예방 및 회복을 위해 증상 발현일(${v.start})로부터 ${v.days}일간(${v.end}까지) 격리 및 안정가료가 필요함.`
   },
   {
     id: 'school',
+    cat: 'general',
     title: '③ 학교 결석 · 시험 · 예비군 연기용',
     build: (v) => `상기 질환(${v.disease})에 의한 급성기 증상으로 인해 ${v.start}~${v.endNoYear}(${v.days}일간) 안정가료가 필요하여, 해당 기간 시험 응시·교육·훈련 등 정상적인 활동이 어려울 것으로 사료됨.`
   },
   {
     id: 'reassess',
+    cat: 'general',
     title: '④ 초진 · 기간 연장 가능성 유보용',
     build: (v) => `상기 병명(${v.disease})으로 내원하여 약물치료 및 경과 관찰 중이며, 초진 기준 약 ${v.days}일간 안정가료를 요함. 향후 증상 호전 여부에 따라 치료 기간이 연장되거나 재평가가 필요할 수 있음.`
   },
   {
     id: 'travel',
+    cat: 'general',
     title: '⑤ 항공권 · 여행 취소 증빙용',
     build: (v) => `상기 급성 질환(${v.disease})으로 인해 ${v.start}~${v.endNoYear} 기간 중 장거리 이동 및 여행 수행이 의학적으로 어려워 약 ${v.days}일간 안정가료를 권고함.`
   },
   {
     id: 'return',
+    cat: 'general',
     title: '⑥ 격리 해제 · 업무 복귀용',
     build: (v) => `상기 질환(${v.disease})으로 격리 및 약물치료 후 현재 급성기 증상이 호전되어 전염 위험이 소실된 상태로 판단되며, ${v.end}부터 정상적인 업무·학업 복귀가 가능함.`
+  },
+  {
+    id: 'flu_ins',
+    cat: 'flu',
+    title: '⑦ J101 페라미 + 수액 (보험회사 제출용)',
+    build: (v) => `${v.startKo}\n본원에서 독감 간이검사 시행하였으며, A/B형 독감으로 확인됨.\n상기 병명으로 인한 증상이 심해서 증상 호전에 도움을 주기 위한 독감치료제(페라미플루), 비타민 수액 치료 시행함.\n(비급여 비타민수액 5만원, 독감간이검사 5만원, 페라미플루주사 10만원)`
+  },
+  {
+    id: 'flu_school',
+    cat: 'flu',
+    title: '⑧ J101 페라미 (학교 제출용)',
+    build: (v) => `${v.startKo} 본원에서 독감 간이검사로 A/B형 독감이 진단되었습니다.\n인플루엔자로 인한 격리 기간은 발병 후 5일이 경과 그리고 해열 후 2일을 경과할 때까지입니다.\n(아무리 빨리 열이 내리더라도 최소한 발병 후 5일 출석정지 되며 열이 내려간 날에 따라 출석정지 기간이 연장됨. 상기 조건이 충족하면 따로 검사나 진단서 없이 등교 가능함)`
+  },
+  {
+    id: 'flu_other',
+    cat: 'flu',
+    title: '⑨ 타병원 독감 진단 후 수액치료',
+    build: (v) => `${v.startKo} 타병원에서 독감으로 진단받았음.\n독감으로 인한 발열, 식욕부진의 증상이 심하여 몸의 회복을 돕기 위해서 수액치료하였음.\n(비급여 비타민수액 5만원, 페라미플루주사 10만원)`
+  },
+  {
+    id: 'endo_d12',
+    cat: 'endo',
+    title: '⑩ 대장내시경 선종 (D12)',
+    build: (v) => `${v.startKo} 본원에서 대장내시경 검사 시행하였으며, 용종절제술로 ${v.count}개 있어서 제거하였고, 조직 정밀 검사 결과 선종으로 확인됨.`
+  },
+  {
+    id: 'endo_d12_k635',
+    cat: 'endo',
+    title: '⑪ 대장내시경 선종 + 용종 (D12 + K635)',
+    build: (v) => `${v.startKo} 본원에서 대장내시경 검사 시행하였으며, 용종절제술로 ${v.count}개 있어서 제거하였고, 조직 정밀 검사 결과 ○개는 선종으로 확인됨.\n나머지 ○개는 조직 정밀 검사 결과 과증식 용종으로 확인됨.`
+  },
+  {
+    id: 'endo_k635',
+    cat: 'endo',
+    title: '⑫ 대장내시경 용종 (K635)',
+    build: (v) => `${v.startKo} 본원에서 대장내시경 검사 시행하였으며, 용종이 ${v.count}개 있어서 용종절제술로 제거함. (세부내역서 참조)`
+  },
+  {
+    id: 'endo_both',
+    cat: 'endo',
+    title: '⑬ 위 · 대장내시경 시행 (K588-1 / K297)',
+    build: (v) => `${v.startKo} 본원에서 위, 대장내시경 검사 시행함.`
+  },
+  {
+    id: 'endo_egd_bx',
+    cat: 'endo',
+    title: '⑭ 위내시경 · 조직검사 시행 (K297)',
+    build: (v) => `${v.startKo} 본원에서 위내시경 검사하였고, 조직검사 시행함.`
+  },
+  {
+    id: 'endo_workup',
+    cat: 'endo',
+    title: '⑮ 증상 조사 · 여러 가지 검사 시행',
+    build: (v) => `${v.startKo} 상기 병명으로 인한 증상으로 조사를 위해서 본원에서 여러 가지 검사 시행하였음. (세부내역서 참조)`
+  },
+  {
+    id: 'welfare_chasangwi',
+    cat: 'welfare',
+    title: '⑯ 차상위 경감용 진단서 (만성질환)',
+    build: () => `상기 병명으로 향후 평생 지속적인 투약 및 관리가 필요함.\n(6개월 이상 치료가 필요한 만성질환)`
+  },
+  {
+    id: 'welfare_dong_chronic',
+    cat: 'welfare',
+    title: '⑰ 동사무소 제출용 · 고혈압/당뇨/고지혈증 (I109 / E119 / E785)',
+    build: () => `상기 병명으로 본원에서 치료 중임. 향후 지속적인 관리 필요함.`
+  },
+  {
+    id: 'welfare_dong_osteo',
+    cat: 'welfare',
+    title: '⑱ 동사무소 제출용 · 골다공증 (M8100)',
+    build: (v) => `${v.startKo} 상기 병명으로 금일 진료 받았으며, 3개월에 한 번 골다공증 치료를 위한 주사 치료를 지속해야 함.`
   }
 ];
 
@@ -384,14 +477,23 @@ const DISEASES = [
 
 const inDisease = document.getElementById('inDisease');
 const inDays = document.getElementById('inDays');
+const inCount = document.getElementById('inCount');
 const inStart = document.getElementById('inStart');
 const inEnd = document.getElementById('inEnd');
 const phraseGrid = document.getElementById('phraseGrid');
 const diseaseBody = document.getElementById('diseaseBody');
 const searchInput = document.getElementById('searchDisease');
 
+let activePhraseCat = 'all';
 let activeCat = 'all';
 let selectedDiseaseName = '';
+
+function formatKoreanDate(iso) {
+  if (!iso) return '202○년 ○월 ○일';
+  const parts = iso.split('-');
+  if (parts.length !== 3) return '202○년 ○월 ○일';
+  return `${parts[0]}년 ${parseInt(parts[1], 10)}월 ${parseInt(parts[2], 10)}일`;
+}
 
 function formatDotDate(iso) {
   if (!iso) return '2026.○○.○○.';
@@ -411,7 +513,9 @@ function getVars() {
   return {
     disease: inDisease.value.trim() || '○○',
     days: inDays.value.trim() || '○',
+    count: inCount.value.trim() || '○',
     start: formatDotDate(inStart.value),
+    startKo: formatKoreanDate(inStart.value),
     end: formatDotDate(inEnd.value),
     endNoYear: formatDotNoYear(inEnd.value)
   };
@@ -420,7 +524,8 @@ function getVars() {
 function renderPhrases() {
   const v = getVars();
   phraseGrid.innerHTML = '';
-  PHRASES.forEach((p) => {
+  const list = PHRASES.filter((p) => activePhraseCat === 'all' || p.cat === activePhraseCat);
+  list.forEach((p) => {
     const text = p.build(v);
     const card = document.createElement('div');
     card.className = 'phrase-card';
@@ -517,6 +622,7 @@ document.getElementById('btnToday').addEventListener('click', () => {
 document.getElementById('btnClear').addEventListener('click', () => {
   inDisease.value = '';
   inDays.value = '';
+  inCount.value = '';
   inStart.value = '';
   inEnd.value = '';
   selectedDiseaseName = '';
@@ -524,9 +630,18 @@ document.getElementById('btnClear').addEventListener('click', () => {
   renderDiseases();
 });
 
-[inDisease, inDays, inStart, inEnd].forEach((el) => {
+[inDisease, inDays, inCount, inStart, inEnd].forEach((el) => {
   el.addEventListener('input', () => {
     if (el === inDays || el === inStart) calcEndFromStart();
+    renderPhrases();
+  });
+});
+
+document.querySelectorAll('#phraseFilters .pill-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#phraseFilters .pill-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    activePhraseCat = btn.dataset.pcat;
     renderPhrases();
   });
 });
