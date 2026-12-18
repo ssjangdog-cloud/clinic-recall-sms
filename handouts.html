@@ -303,14 +303,14 @@
 <header>
   <div>
     <h1>📄 환자안내문 PDF 바로 인쇄</h1>
-    <div class="sub">33종 전체 PDF 변환 완료 · 바로 인쇄 · 미리보기 · 드라이브 원본</div>
+    <div class="sub">34종 전체 리디자인 완료 · 바로 인쇄 · 미리보기 · 드라이브 원본</div>
   </div>
 </header>
 
 <div class="container">
   <div class="card">
     <div id="statusBar" class="status-bar">
-      <div id="statusText">✅ <strong>PDF 33종 변환 완료</strong> · 성공 33 / 실패 0 · 총 38페이지</div>
+      <div id="statusText">✅ <strong>34종 전체 리디자인 완료</strong> · 성공 34 / 실패 0 · 총 48페이지</div>
       <div class="stat-sub">어느 PC·태블릿에서나 바로 인쇄와 미리보기가 됩니다.</div>
     </div>
 
@@ -356,39 +356,40 @@
 
 <script>
 const HANDOUTS = [
-  {"id":"h01","title":"위대장내시경검진결과(양면양면양면)-최신","ext":"hwp","cat":"gi","pages":5,"modified":"2026-12-18","link":"https://drive.google.com/file/d/12ya0RELTvfNgGluJMGMP7ig_1O7JLDPE/view","kb":332},
-  {"id":"h02","title":"가정혈압(뒷면)","ext":"hwp","cat":"cv","pages":1,"modified":"2026-12-18","link":"https://drive.google.com/file/d/1hrScZGraqUZLz5AjEkb8_oKvBRxbUorm/view","kb":16},
-  {"id":"h03","title":"가정혈압(앞면)","ext":"hwp","cat":"cv","pages":1,"modified":"2026-12-18","link":"https://drive.google.com/file/d/17_a8-5oMUV4DHnXY6RHG89nRWkGmL13H/view","kb":46},
-  {"id":"h04","title":"골다공증초진","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-11-20","link":"https://drive.google.com/file/d/17oOUro9iinT1q3JziRYjxsUyq-zGAjrF/view","kb":38},
-  {"id":"h05","title":"비만문진표(26-11-05)","ext":"hwp","cat":"dm","pages":1,"modified":"2026-11-05","link":"https://drive.google.com/file/d/1l49RMlsYC1Nb-WAwQaJbNVdyh7pMNcsa/view","kb":33},
-  {"id":"h06","title":"포사맥스, 아미카본","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-10-27","link":"https://drive.google.com/file/d/1pRac28INplm0_lc32Y8jrzS1-8n2rna_/view","kb":20},
-  {"id":"h07","title":"미주신경성 실신","ext":"hwp","cat":"cv","pages":1,"modified":"2026-10-15","link":"https://drive.google.com/file/d/1ji53gQ_YWsqnUNMqJ-Wv9fx5EZkJS3Bo/view","kb":48},
-  {"id":"h08","title":"당뇨 sheet","ext":"hwp","cat":"dm","pages":1,"modified":"2026-09-28","link":"https://drive.google.com/file/d/1ZdfgLdLkLkhbcvBcwDTRPK3PUr3x5hvo/view","kb":16},
-  {"id":"h09","title":"당뇨병으로 처음 오신 분들께","ext":"hwp","cat":"dm","pages":1,"modified":"2026-09-28","link":"https://drive.google.com/file/d/1sPhhU9JwtzlKKqx6exLq-0oftYEyubBT/view","kb":52},
-  {"id":"h10","title":"비활동성 잠복 결핵 감염 치료","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-09-18","link":"https://drive.google.com/file/d/1HcOFh-36SnBFgKQ6WY1Q82ciMMyZIBxm/view","kb":33},
-  {"id":"h11","title":"헬리코박터1","ext":"hwp","cat":"gi","pages":1,"modified":"2026-08-10","link":"https://drive.google.com/file/d/173Z5R6zFvMP2abZ9naInxwf5nhrdZ_WF/view","kb":33},
-  {"id":"h12","title":"심방세동2-환자용","ext":"hwp","cat":"cv","pages":1,"modified":"2026-07-14","link":"https://drive.google.com/file/d/18njkoU4SQT5dpMcXGWvinONHjG8BJJbC/view","kb":51},
-  {"id":"h13","title":"프롤리아 치료시 치과 치료","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-07-01","link":"https://drive.google.com/file/d/1rgnIoZHZXqB8XLBm2QlpBRq2cUrO0Mq4/view","kb":53},
-  {"id":"h14","title":"고혈압으로 처음 오신 분들께","ext":"hwpx","cat":"cv","pages":1,"modified":"2026-05-12","link":"https://drive.google.com/file/d/1VevYQF6JCBdq5PEugUeMnObWiyWvnhKw/view","kb":42},
-  {"id":"h15","title":"고지혈증","ext":"hwpx","cat":"cv","pages":1,"modified":"2026-04-17","link":"https://drive.google.com/file/d/1WW1JXrYS0IP8nd-xSGWXaHJDUnOCs0Mv/view","kb":44},
-  {"id":"h16","title":"간기능 이상으로 처음 오신 분들께","ext":"hwp","cat":"gi","pages":1,"modified":"2026-04-07","link":"https://drive.google.com/file/d/1FiNe5-Pn-bkSdmw4PCp-FpdI6h2KZCUR/view","kb":39},
-  {"id":"h17","title":"마운자로","ext":"hwpx","cat":"dm","pages":1,"modified":"2026-02-07","link":"https://drive.google.com/file/d/1y00jeFWY1PNP0hjiL7J9h0Z1DyGKXvjS/view","kb":57},
-  {"id":"h18","title":"위고비","ext":"hwpx","cat":"dm","pages":1,"modified":"2026-02-05","link":"https://drive.google.com/file/d/1ISxJZTPjul9CRjYszD9mphxolJnOpmU8/view","kb":52},
-  {"id":"h19","title":"인슐린사용에대해서","ext":"hwpx","cat":"dm","pages":1,"modified":"2025-12-05","link":"https://drive.google.com/file/d/1qhzcmiNdcIyk0z13Nhl3bx3QTY-ViFnc/view","kb":61},
-  {"id":"h20","title":"큐시미아 설명문","ext":"hwpx","cat":"dm","pages":1,"modified":"2025-08-24","link":"https://drive.google.com/file/d/1SUfeA_WRNsC5RVk8PRsyBixix1rHjrrB/view","kb":43},
-  {"id":"h21","title":"점막하 병변","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1d5CCBQpkPJJUTN7LUzaNJ3_l2Zn2rrZS/view","kb":23},
-  {"id":"h22","title":"공황장애와 불안증","ext":"hwpx","cat":"etc","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1CbvQNlNUDnnVWeDi8BPLrKpZfkWz-J4g/view","kb":27},
-  {"id":"h23","title":"일시적 갑상선 이상","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1wkTDJk3Bn6pPQrtMHFWNGHmeRIpykt9u/view","kb":35},
-  {"id":"h24","title":"하시모토 갑상선염에 대하여","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1R4k-lMSRbilwhRKKoyPhjA_05QvRoU5U/view","kb":37},
-  {"id":"h25","title":"갑상선 기능에 대하여","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1up7Mao8jzXgwZG3DrdWRS3DI5mV1G3Qu/view","kb":31},
-  {"id":"h26","title":"담낭결석","ext":"hwpx","cat":"gi","pages":2,"modified":"2025-07-23","link":"https://drive.google.com/file/d/10Xw4cYXXG4bQ_aYHzuXnIHRdcFkad3jq/view","kb":41},
-  {"id":"h27","title":"담낭 용종","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/17QzAL41YMcsI_UAvuve3JRpW8VhyIPFZ/view","kb":23},
-  {"id":"h28","title":"갑상선 기능항진증 치료 약물에 대해서","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1WzZOz8QeyPWORvXLP6cNEw68iztYGTR0/view","kb":24},
-  {"id":"h29","title":"위궤양설명문","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-06-13","link":"https://drive.google.com/file/d/1YjBNmBB7QmzwusjKjFIXRn9AtVV7awm3/view","kb":28},
-  {"id":"h30","title":"C형 간염 치료에 대하여","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-02-09","link":"https://drive.google.com/file/d/15rPjc2Z8kjyURDwN4pUw418W6D1ZX6hI/view","kb":20},
-  {"id":"h31","title":"삭센다","ext":"hwpx","cat":"dm","pages":1,"modified":"2024-12-28","link":"https://drive.google.com/file/d/1Dtsm04rjkysoGHPywGR2IY0llI5kD1lI/view","kb":52},
-  {"id":"h32","title":"조절안되는 원인","ext":"hwpx","cat":"etc","pages":1,"modified":"2024-08-27","link":"https://drive.google.com/file/d/1_bMCt3qgvVNxtMzjN-aiVirQobT-OX97/view","kb":37},
-  {"id":"h33","title":"독감 진단 환자 안내문","ext":"pdf","cat":"etc","pages":1,"modified":"2026-12-18","link":"","kb":71}
+  {"id":"h01","title":"위대장내시경검진결과(양면양면양면)-최신","ext":"hwp","cat":"gi","pages":5,"modified":"2026-12-18","link":"https://drive.google.com/file/d/12ya0RELTvfNgGluJMGMP7ig_1O7JLDPE/view","kb":357},
+  {"id":"h02","title":"가정혈압(뒷면)","ext":"hwp","cat":"cv","pages":1,"modified":"2026-12-18","link":"https://drive.google.com/file/d/1hrScZGraqUZLz5AjEkb8_oKvBRxbUorm/view","kb":44},
+  {"id":"h03","title":"가정혈압(앞면)","ext":"hwp","cat":"cv","pages":1,"modified":"2026-12-18","link":"https://drive.google.com/file/d/17_a8-5oMUV4DHnXY6RHG89nRWkGmL13H/view","kb":78},
+  {"id":"h04","title":"골다공증초진","ext":"hwpx","cat":"etc","pages":2,"modified":"2026-11-20","link":"https://drive.google.com/file/d/17oOUro9iinT1q3JziRYjxsUyq-zGAjrF/view","kb":96},
+  {"id":"h05","title":"비만문진표(26-11-05)","ext":"hwp","cat":"dm","pages":1,"modified":"2026-11-05","link":"https://drive.google.com/file/d/1l49RMlsYC1Nb-WAwQaJbNVdyh7pMNcsa/view","kb":73},
+  {"id":"h06","title":"포사맥스, 아미카본","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-10-27","link":"https://drive.google.com/file/d/1pRac28INplm0_lc32Y8jrzS1-8n2rna_/view","kb":66},
+  {"id":"h07","title":"미주신경성 실신","ext":"hwp","cat":"cv","pages":1,"modified":"2026-10-15","link":"https://drive.google.com/file/d/1ji53gQ_YWsqnUNMqJ-Wv9fx5EZkJS3Bo/view","kb":80},
+  {"id":"h08","title":"당뇨 sheet","ext":"hwp","cat":"dm","pages":1,"modified":"2026-09-28","link":"https://drive.google.com/file/d/1ZdfgLdLkLkhbcvBcwDTRPK3PUr3x5hvo/view","kb":52},
+  {"id":"h09","title":"당뇨병으로 처음 오신 분들께","ext":"hwp","cat":"dm","pages":2,"modified":"2026-09-28","link":"https://drive.google.com/file/d/1sPhhU9JwtzlKKqx6exLq-0oftYEyubBT/view","kb":112},
+  {"id":"h10","title":"비활동성 잠복 결핵 감염 치료","ext":"hwpx","cat":"etc","pages":2,"modified":"2026-09-18","link":"https://drive.google.com/file/d/1HcOFh-36SnBFgKQ6WY1Q82ciMMyZIBxm/view","kb":89},
+  {"id":"h11","title":"헬리코박터1","ext":"hwp","cat":"gi","pages":2,"modified":"2026-08-10","link":"https://drive.google.com/file/d/173Z5R6zFvMP2abZ9naInxwf5nhrdZ_WF/view","kb":91},
+  {"id":"h12","title":"심방세동2-환자용","ext":"hwp","cat":"cv","pages":1,"modified":"2026-07-14","link":"https://drive.google.com/file/d/18njkoU4SQT5dpMcXGWvinONHjG8BJJbC/view","kb":67},
+  {"id":"h13","title":"프롤리아 치료시 치과 치료","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-07-01","link":"https://drive.google.com/file/d/1rgnIoZHZXqB8XLBm2QlpBRq2cUrO0Mq4/view","kb":79},
+  {"id":"h14","title":"고혈압으로 처음 오신 분들께","ext":"hwpx","cat":"cv","pages":2,"modified":"2026-05-12","link":"https://drive.google.com/file/d/1VevYQF6JCBdq5PEugUeMnObWiyWvnhKw/view","kb":92},
+  {"id":"h15","title":"고지혈증","ext":"hwpx","cat":"cv","pages":2,"modified":"2026-04-17","link":"https://drive.google.com/file/d/1WW1JXrYS0IP8nd-xSGWXaHJDUnOCs0Mv/view","kb":104},
+  {"id":"h16","title":"간기능 이상으로 처음 오신 분들께","ext":"hwp","cat":"gi","pages":2,"modified":"2026-04-07","link":"https://drive.google.com/file/d/1FiNe5-Pn-bkSdmw4PCp-FpdI6h2KZCUR/view","kb":95},
+  {"id":"h17","title":"마운자로","ext":"hwpx","cat":"dm","pages":2,"modified":"2026-02-07","link":"https://drive.google.com/file/d/1y00jeFWY1PNP0hjiL7J9h0Z1DyGKXvjS/view","kb":83},
+  {"id":"h18","title":"위고비","ext":"hwpx","cat":"dm","pages":2,"modified":"2026-02-05","link":"https://drive.google.com/file/d/1ISxJZTPjul9CRjYszD9mphxolJnOpmU8/view","kb":79},
+  {"id":"h19","title":"인슐린사용에대해서","ext":"hwpx","cat":"dm","pages":1,"modified":"2025-12-05","link":"https://drive.google.com/file/d/1qhzcmiNdcIyk0z13Nhl3bx3QTY-ViFnc/view","kb":83},
+  {"id":"h20","title":"큐시미아 설명문","ext":"hwpx","cat":"dm","pages":1,"modified":"2025-08-24","link":"https://drive.google.com/file/d/1SUfeA_WRNsC5RVk8PRsyBixix1rHjrrB/view","kb":72},
+  {"id":"h21","title":"점막하 병변","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1d5CCBQpkPJJUTN7LUzaNJ3_l2Zn2rrZS/view","kb":57},
+  {"id":"h22","title":"공황장애와 불안증","ext":"hwpx","cat":"etc","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1CbvQNlNUDnnVWeDi8BPLrKpZfkWz-J4g/view","kb":77},
+  {"id":"h23","title":"일시적 갑상선 이상","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1wkTDJk3Bn6pPQrtMHFWNGHmeRIpykt9u/view","kb":85},
+  {"id":"h24","title":"하시모토 갑상선염에 대하여","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1R4k-lMSRbilwhRKKoyPhjA_05QvRoU5U/view","kb":85},
+  {"id":"h25","title":"갑상선 기능에 대하여","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1up7Mao8jzXgwZG3DrdWRS3DI5mV1G3Qu/view","kb":76},
+  {"id":"h26","title":"담낭결석","ext":"hwpx","cat":"gi","pages":2,"modified":"2025-07-23","link":"https://drive.google.com/file/d/10Xw4cYXXG4bQ_aYHzuXnIHRdcFkad3jq/view","kb":83},
+  {"id":"h27","title":"담낭 용종","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/17QzAL41YMcsI_UAvuve3JRpW8VhyIPFZ/view","kb":63},
+  {"id":"h28","title":"갑상선 기능항진증 치료 약물에 대해서","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1WzZOz8QeyPWORvXLP6cNEw68iztYGTR0/view","kb":65},
+  {"id":"h29","title":"위궤양설명문","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-06-13","link":"https://drive.google.com/file/d/1YjBNmBB7QmzwusjKjFIXRn9AtVV7awm3/view","kb":70},
+  {"id":"h30","title":"C형 간염 치료에 대하여","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-02-09","link":"https://drive.google.com/file/d/15rPjc2Z8kjyURDwN4pUw418W6D1ZX6hI/view","kb":60},
+  {"id":"h31","title":"삭센다","ext":"hwpx","cat":"dm","pages":1,"modified":"2024-12-28","link":"https://drive.google.com/file/d/1Dtsm04rjkysoGHPywGR2IY0llI5kD1lI/view","kb":82},
+  {"id":"h32","title":"조절안되는 원인","ext":"hwpx","cat":"etc","pages":1,"modified":"2024-08-27","link":"https://drive.google.com/file/d/1_bMCt3qgvVNxtMzjN-aiVirQobT-OX97/view","kb":78},
+  {"id":"h33","title":"독감 진단 환자 안내문","ext":"pdf","cat":"etc","pages":1,"modified":"2026-12-18","link":"","kb":71},
+  {"id":"h34","title":"골다공증 치료 환자의 치과치료 안내문","ext":"pdf","cat":"etc","pages":1,"modified":"2026-12-18","link":"","kb":70}
 ];
 
 const CAT_LABEL = {
