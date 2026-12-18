@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>건강한장연합내과의원 · 환자안내문 PDF 인쇄 v2</title>
+<title>건강한장연합내과의원 · 환자안내문 PDF 인쇄 v3</title>
 <style>
   :root {
     --bg: #f5f7fa;
@@ -205,6 +205,21 @@
     background: #f1f5f9;
     color: var(--text);
   }
+  .item-actions-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .item-actions.orig-actions {
+    padding-top: 8px;
+    border-top: 1px dashed #e2e8f0;
+  }
+  button.orig-btn {
+    background: #fff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+  }
+  button.orig-btn:hover { background: #f1f5f9; }
   /* 미리보기 모달 */
   .modal {
     position: fixed;
@@ -237,11 +252,39 @@
     border-bottom: 1px solid var(--border);
     background: #f8fafc;
   }
+  .modal-title-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    min-width: 0;
+  }
   .modal-title {
     font-size: 15px;
     font-weight: 700;
     color: #0f172a;
   }
+  .version-tabs {
+    display: inline-flex;
+    gap: 3px;
+    padding: 3px;
+    background: #e2e8f0;
+    border-radius: 999px;
+  }
+  .version-tabs .ver-tab {
+    padding: 4px 11px;
+    font-size: 12px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: #475569;
+  }
+  .version-tabs .ver-tab:hover { background: #cbd5e1; }
+  .version-tabs .ver-tab.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .version-tabs .ver-tab.active:hover { background: #0d635c; }
   .modal-btns {
     display: flex;
     gap: 6px;
@@ -303,15 +346,15 @@
 <header>
   <div>
     <h1>📄 환자안내문 PDF 바로 인쇄</h1>
-    <div class="sub">34종 전체 리디자인 완료 · 바로 인쇄 · 미리보기 · 드라이브 원본</div>
+    <div class="sub">환자안내문 34종 (기존 원본 32종 포함) · 리디자인/원본 선택 인쇄 · 미리보기 · 드라이브 원본</div>
   </div>
 </header>
 
 <div class="container">
   <div class="card">
     <div id="statusBar" class="status-bar">
-      <div id="statusText">✅ <strong>34종 전체 리디자인 완료</strong> · 성공 34 / 실패 0 · 총 48페이지</div>
-      <div class="stat-sub">어느 PC·태블릿에서나 바로 인쇄와 미리보기가 됩니다.</div>
+      <div id="statusText">✅ <strong>환자안내문 34종</strong> (리디자인 34종 · 기존 원본 32종 포함) · 성공 34 / 실패 0 · 총 48페이지</div>
+      <div class="stat-sub">어느 PC·태블릿에서나 리디자인본과 기존 원본(h01~h32)을 모두 미리보기·바로 인쇄할 수 있습니다.</div>
     </div>
 
     <div class="controls">
@@ -335,10 +378,16 @@
 </div>
 
 <!-- 미리보기 모달 -->
-<div class="modal" id="viewerModal" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+<div class="modal" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
   <div class="modal-box">
     <div class="modal-head">
-      <div class="modal-title" id="viewerTitle">미리보기</div>
+      <div class="modal-title-wrap">
+        <div class="modal-title" id="viewerTitle">미리보기</div>
+        <div class="version-tabs" id="versionTabs" role="tablist" aria-label="안내문 버전 선택">
+          <button type="button" class="ver-tab active" data-ver="new" role="tab" aria-selected="true">🎨 리디자인</button>
+          <button type="button" class="ver-tab" data-ver="orig" role="tab" aria-selected="false">📄 기존 원본</button>
+        </div>
+      </div>
       <div class="modal-btns">
         <button type="button" class="primary" id="modalPrintBtn">🖨️ 인쇄</button>
         <a id="modalNewTab" href="#" target="_blank" rel="noopener">↗ 새 탭 열기</a>
@@ -356,38 +405,38 @@
 
 <script>
 const HANDOUTS = [
-  {"id":"h01","title":"위대장내시경검진결과(양면양면양면)-최신","ext":"hwp","cat":"gi","pages":5,"modified":"2026-12-18","link":"https://drive.google.com/file/d/12ya0RELTvfNgGluJMGMP7ig_1O7JLDPE/view","kb":357},
-  {"id":"h02","title":"가정혈압(뒷면)","ext":"hwp","cat":"cv","pages":1,"modified":"2026-12-18","link":"https://drive.google.com/file/d/1hrScZGraqUZLz5AjEkb8_oKvBRxbUorm/view","kb":44},
-  {"id":"h03","title":"가정혈압(앞면)","ext":"hwp","cat":"cv","pages":1,"modified":"2026-12-18","link":"https://drive.google.com/file/d/17_a8-5oMUV4DHnXY6RHG89nRWkGmL13H/view","kb":78},
-  {"id":"h04","title":"골다공증초진","ext":"hwpx","cat":"etc","pages":2,"modified":"2026-11-20","link":"https://drive.google.com/file/d/17oOUro9iinT1q3JziRYjxsUyq-zGAjrF/view","kb":96},
-  {"id":"h05","title":"비만문진표(26-11-05)","ext":"hwp","cat":"dm","pages":1,"modified":"2026-11-05","link":"https://drive.google.com/file/d/1l49RMlsYC1Nb-WAwQaJbNVdyh7pMNcsa/view","kb":73},
-  {"id":"h06","title":"포사맥스, 아미카본","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-10-27","link":"https://drive.google.com/file/d/1pRac28INplm0_lc32Y8jrzS1-8n2rna_/view","kb":66},
-  {"id":"h07","title":"미주신경성 실신","ext":"hwp","cat":"cv","pages":1,"modified":"2026-10-15","link":"https://drive.google.com/file/d/1ji53gQ_YWsqnUNMqJ-Wv9fx5EZkJS3Bo/view","kb":80},
-  {"id":"h08","title":"당뇨 sheet","ext":"hwp","cat":"dm","pages":1,"modified":"2026-09-28","link":"https://drive.google.com/file/d/1ZdfgLdLkLkhbcvBcwDTRPK3PUr3x5hvo/view","kb":52},
-  {"id":"h09","title":"당뇨병으로 처음 오신 분들께","ext":"hwp","cat":"dm","pages":2,"modified":"2026-09-28","link":"https://drive.google.com/file/d/1sPhhU9JwtzlKKqx6exLq-0oftYEyubBT/view","kb":112},
-  {"id":"h10","title":"비활동성 잠복 결핵 감염 치료","ext":"hwpx","cat":"etc","pages":2,"modified":"2026-09-18","link":"https://drive.google.com/file/d/1HcOFh-36SnBFgKQ6WY1Q82ciMMyZIBxm/view","kb":89},
-  {"id":"h11","title":"헬리코박터1","ext":"hwp","cat":"gi","pages":2,"modified":"2026-08-10","link":"https://drive.google.com/file/d/173Z5R6zFvMP2abZ9naInxwf5nhrdZ_WF/view","kb":91},
-  {"id":"h12","title":"심방세동2-환자용","ext":"hwp","cat":"cv","pages":1,"modified":"2026-07-14","link":"https://drive.google.com/file/d/18njkoU4SQT5dpMcXGWvinONHjG8BJJbC/view","kb":67},
-  {"id":"h13","title":"프롤리아 치료시 치과 치료","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-07-01","link":"https://drive.google.com/file/d/1rgnIoZHZXqB8XLBm2QlpBRq2cUrO0Mq4/view","kb":79},
-  {"id":"h14","title":"고혈압으로 처음 오신 분들께","ext":"hwpx","cat":"cv","pages":2,"modified":"2026-05-12","link":"https://drive.google.com/file/d/1VevYQF6JCBdq5PEugUeMnObWiyWvnhKw/view","kb":92},
-  {"id":"h15","title":"고지혈증","ext":"hwpx","cat":"cv","pages":2,"modified":"2026-04-17","link":"https://drive.google.com/file/d/1WW1JXrYS0IP8nd-xSGWXaHJDUnOCs0Mv/view","kb":104},
-  {"id":"h16","title":"간기능 이상으로 처음 오신 분들께","ext":"hwp","cat":"gi","pages":2,"modified":"2026-04-07","link":"https://drive.google.com/file/d/1FiNe5-Pn-bkSdmw4PCp-FpdI6h2KZCUR/view","kb":95},
-  {"id":"h17","title":"마운자로","ext":"hwpx","cat":"dm","pages":2,"modified":"2026-02-07","link":"https://drive.google.com/file/d/1y00jeFWY1PNP0hjiL7J9h0Z1DyGKXvjS/view","kb":83},
-  {"id":"h18","title":"위고비","ext":"hwpx","cat":"dm","pages":2,"modified":"2026-02-05","link":"https://drive.google.com/file/d/1ISxJZTPjul9CRjYszD9mphxolJnOpmU8/view","kb":79},
-  {"id":"h19","title":"인슐린사용에대해서","ext":"hwpx","cat":"dm","pages":1,"modified":"2025-12-05","link":"https://drive.google.com/file/d/1qhzcmiNdcIyk0z13Nhl3bx3QTY-ViFnc/view","kb":83},
-  {"id":"h20","title":"큐시미아 설명문","ext":"hwpx","cat":"dm","pages":1,"modified":"2025-08-24","link":"https://drive.google.com/file/d/1SUfeA_WRNsC5RVk8PRsyBixix1rHjrrB/view","kb":72},
-  {"id":"h21","title":"점막하 병변","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1d5CCBQpkPJJUTN7LUzaNJ3_l2Zn2rrZS/view","kb":57},
-  {"id":"h22","title":"공황장애와 불안증","ext":"hwpx","cat":"etc","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1CbvQNlNUDnnVWeDi8BPLrKpZfkWz-J4g/view","kb":77},
-  {"id":"h23","title":"일시적 갑상선 이상","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1wkTDJk3Bn6pPQrtMHFWNGHmeRIpykt9u/view","kb":85},
-  {"id":"h24","title":"하시모토 갑상선염에 대하여","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1R4k-lMSRbilwhRKKoyPhjA_05QvRoU5U/view","kb":85},
-  {"id":"h25","title":"갑상선 기능에 대하여","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1up7Mao8jzXgwZG3DrdWRS3DI5mV1G3Qu/view","kb":76},
-  {"id":"h26","title":"담낭결석","ext":"hwpx","cat":"gi","pages":2,"modified":"2025-07-23","link":"https://drive.google.com/file/d/10Xw4cYXXG4bQ_aYHzuXnIHRdcFkad3jq/view","kb":83},
-  {"id":"h27","title":"담낭 용종","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/17QzAL41YMcsI_UAvuve3JRpW8VhyIPFZ/view","kb":63},
-  {"id":"h28","title":"갑상선 기능항진증 치료 약물에 대해서","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1WzZOz8QeyPWORvXLP6cNEw68iztYGTR0/view","kb":65},
-  {"id":"h29","title":"위궤양설명문","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-06-13","link":"https://drive.google.com/file/d/1YjBNmBB7QmzwusjKjFIXRn9AtVV7awm3/view","kb":70},
-  {"id":"h30","title":"C형 간염 치료에 대하여","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-02-09","link":"https://drive.google.com/file/d/15rPjc2Z8kjyURDwN4pUw418W6D1ZX6hI/view","kb":60},
-  {"id":"h31","title":"삭센다","ext":"hwpx","cat":"dm","pages":1,"modified":"2024-12-28","link":"https://drive.google.com/file/d/1Dtsm04rjkysoGHPywGR2IY0llI5kD1lI/view","kb":82},
-  {"id":"h32","title":"조절안되는 원인","ext":"hwpx","cat":"etc","pages":1,"modified":"2024-08-27","link":"https://drive.google.com/file/d/1_bMCt3qgvVNxtMzjN-aiVirQobT-OX97/view","kb":78},
+  {"id":"h01","hasOrig":true,"title":"위대장내시경검진결과(양면양면양면)-최신","ext":"hwp","cat":"gi","pages":5,"modified":"2026-12-18","link":"https://drive.google.com/file/d/12ya0RELTvfNgGluJMGMP7ig_1O7JLDPE/view","kb":357},
+  {"id":"h02","hasOrig":true,"title":"가정혈압(뒷면)","ext":"hwp","cat":"cv","pages":1,"modified":"2026-12-18","link":"https://drive.google.com/file/d/1hrScZGraqUZLz5AjEkb8_oKvBRxbUorm/view","kb":44},
+  {"id":"h03","hasOrig":true,"title":"가정혈압(앞면)","ext":"hwp","cat":"cv","pages":1,"modified":"2026-12-18","link":"https://drive.google.com/file/d/17_a8-5oMUV4DHnXY6RHG89nRWkGmL13H/view","kb":78},
+  {"id":"h04","hasOrig":true,"title":"골다공증초진","ext":"hwpx","cat":"etc","pages":2,"modified":"2026-11-20","link":"https://drive.google.com/file/d/17oOUro9iinT1q3JziRYjxsUyq-zGAjrF/view","kb":96},
+  {"id":"h05","hasOrig":true,"title":"비만문진표(26-11-05)","ext":"hwp","cat":"dm","pages":1,"modified":"2026-11-05","link":"https://drive.google.com/file/d/1l49RMlsYC1Nb-WAwQaJbNVdyh7pMNcsa/view","kb":73},
+  {"id":"h06","hasOrig":true,"title":"포사맥스, 아미카본","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-10-27","link":"https://drive.google.com/file/d/1pRac28INplm0_lc32Y8jrzS1-8n2rna_/view","kb":66},
+  {"id":"h07","hasOrig":true,"title":"미주신경성 실신","ext":"hwp","cat":"cv","pages":1,"modified":"2026-10-15","link":"https://drive.google.com/file/d/1ji53gQ_YWsqnUNMqJ-Wv9fx5EZkJS3Bo/view","kb":80},
+  {"id":"h08","hasOrig":true,"title":"당뇨 sheet","ext":"hwp","cat":"dm","pages":1,"modified":"2026-09-28","link":"https://drive.google.com/file/d/1ZdfgLdLkLkhbcvBcwDTRPK3PUr3x5hvo/view","kb":52},
+  {"id":"h09","hasOrig":true,"title":"당뇨병으로 처음 오신 분들께","ext":"hwp","cat":"dm","pages":2,"modified":"2026-09-28","link":"https://drive.google.com/file/d/1sPhhU9JwtzlKKqx6exLq-0oftYEyubBT/view","kb":112},
+  {"id":"h10","hasOrig":true,"title":"비활동성 잠복 결핵 감염 치료","ext":"hwpx","cat":"etc","pages":2,"modified":"2026-09-18","link":"https://drive.google.com/file/d/1HcOFh-36SnBFgKQ6WY1Q82ciMMyZIBxm/view","kb":89},
+  {"id":"h11","hasOrig":true,"title":"헬리코박터1","ext":"hwp","cat":"gi","pages":2,"modified":"2026-08-10","link":"https://drive.google.com/file/d/173Z5R6zFvMP2abZ9naInxwf5nhrdZ_WF/view","kb":91},
+  {"id":"h12","hasOrig":true,"title":"심방세동2-환자용","ext":"hwp","cat":"cv","pages":1,"modified":"2026-07-14","link":"https://drive.google.com/file/d/18njkoU4SQT5dpMcXGWvinONHjG8BJJbC/view","kb":67},
+  {"id":"h13","hasOrig":true,"title":"프롤리아 치료시 치과 치료","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-07-01","link":"https://drive.google.com/file/d/1rgnIoZHZXqB8XLBm2QlpBRq2cUrO0Mq4/view","kb":79},
+  {"id":"h14","hasOrig":true,"title":"고혈압으로 처음 오신 분들께","ext":"hwpx","cat":"cv","pages":2,"modified":"2026-05-12","link":"https://drive.google.com/file/d/1VevYQF6JCBdq5PEugUeMnObWiyWvnhKw/view","kb":92},
+  {"id":"h15","hasOrig":true,"title":"고지혈증","ext":"hwpx","cat":"cv","pages":2,"modified":"2026-04-17","link":"https://drive.google.com/file/d/1WW1JXrYS0IP8nd-xSGWXaHJDUnOCs0Mv/view","kb":104},
+  {"id":"h16","hasOrig":true,"title":"간기능 이상으로 처음 오신 분들께","ext":"hwp","cat":"gi","pages":2,"modified":"2026-04-07","link":"https://drive.google.com/file/d/1FiNe5-Pn-bkSdmw4PCp-FpdI6h2KZCUR/view","kb":95},
+  {"id":"h17","hasOrig":true,"title":"마운자로","ext":"hwpx","cat":"dm","pages":2,"modified":"2026-02-07","link":"https://drive.google.com/file/d/1y00jeFWY1PNP0hjiL7J9h0Z1DyGKXvjS/view","kb":83},
+  {"id":"h18","hasOrig":true,"title":"위고비","ext":"hwpx","cat":"dm","pages":2,"modified":"2026-02-05","link":"https://drive.google.com/file/d/1ISxJZTPjul9CRjYszD9mphxolJnOpmU8/view","kb":79},
+  {"id":"h19","hasOrig":true,"title":"인슐린사용에대해서","ext":"hwpx","cat":"dm","pages":1,"modified":"2025-12-05","link":"https://drive.google.com/file/d/1qhzcmiNdcIyk0z13Nhl3bx3QTY-ViFnc/view","kb":83},
+  {"id":"h20","hasOrig":true,"title":"큐시미아 설명문","ext":"hwpx","cat":"dm","pages":1,"modified":"2025-08-24","link":"https://drive.google.com/file/d/1SUfeA_WRNsC5RVk8PRsyBixix1rHjrrB/view","kb":72},
+  {"id":"h21","hasOrig":true,"title":"점막하 병변","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1d5CCBQpkPJJUTN7LUzaNJ3_l2Zn2rrZS/view","kb":57},
+  {"id":"h22","hasOrig":true,"title":"공황장애와 불안증","ext":"hwpx","cat":"etc","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1CbvQNlNUDnnVWeDi8BPLrKpZfkWz-J4g/view","kb":77},
+  {"id":"h23","hasOrig":true,"title":"일시적 갑상선 이상","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1wkTDJk3Bn6pPQrtMHFWNGHmeRIpykt9u/view","kb":85},
+  {"id":"h24","hasOrig":true,"title":"하시모토 갑상선염에 대하여","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1R4k-lMSRbilwhRKKoyPhjA_05QvRoU5U/view","kb":85},
+  {"id":"h25","hasOrig":true,"title":"갑상선 기능에 대하여","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1up7Mao8jzXgwZG3DrdWRS3DI5mV1G3Qu/view","kb":76},
+  {"id":"h26","hasOrig":true,"title":"담낭결석","ext":"hwpx","cat":"gi","pages":2,"modified":"2025-07-23","link":"https://drive.google.com/file/d/10Xw4cYXXG4bQ_aYHzuXnIHRdcFkad3jq/view","kb":83},
+  {"id":"h27","hasOrig":true,"title":"담낭 용종","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/17QzAL41YMcsI_UAvuve3JRpW8VhyIPFZ/view","kb":63},
+  {"id":"h28","hasOrig":true,"title":"갑상선 기능항진증 치료 약물에 대해서","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1WzZOz8QeyPWORvXLP6cNEw68iztYGTR0/view","kb":65},
+  {"id":"h29","hasOrig":true,"title":"위궤양설명문","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-06-13","link":"https://drive.google.com/file/d/1YjBNmBB7QmzwusjKjFIXRn9AtVV7awm3/view","kb":70},
+  {"id":"h30","hasOrig":true,"title":"C형 간염 치료에 대하여","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-02-09","link":"https://drive.google.com/file/d/15rPjc2Z8kjyURDwN4pUw418W6D1ZX6hI/view","kb":60},
+  {"id":"h31","hasOrig":true,"title":"삭센다","ext":"hwpx","cat":"dm","pages":1,"modified":"2024-12-28","link":"https://drive.google.com/file/d/1Dtsm04rjkysoGHPywGR2IY0llI5kD1lI/view","kb":82},
+  {"id":"h32","hasOrig":true,"title":"조절안되는 원인","ext":"hwpx","cat":"etc","pages":1,"modified":"2024-08-27","link":"https://drive.google.com/file/d/1_bMCt3qgvVNxtMzjN-aiVirQobT-OX97/view","kb":78},
   {"id":"h33","title":"독감 진단 환자 안내문","ext":"pdf","cat":"etc","pages":1,"modified":"2026-12-18","link":"","kb":71},
   {"id":"h34","title":"골다공증 치료 환자의 치과치료 안내문","ext":"pdf","cat":"etc","pages":1,"modified":"2026-12-18","link":"","kb":70}
 ];
@@ -402,8 +451,10 @@ const CAT_LABEL = {
 
 let activeCat = 'all';
 let currentModalItem = null;
+let currentModalVariant = 'new';
 
-function pdfUrl(item) {
+function pdfUrl(item, variant) {
+  if (variant === 'orig' && item.hasOrig) return './handouts/orig/' + item.id + '.pdf';
   return './handouts/' + item.id + '.pdf';
 }
 
@@ -415,15 +466,17 @@ function showToast(msg) {
   showToast._timer = setTimeout(() => { t.style.display = 'none'; }, 3000);
 }
 
-function openPdfInNewTab(item) {
-  const w = window.open(pdfUrl(item), '_blank');
+function openPdfInNewTab(item, variant) {
+  const w = window.open(pdfUrl(item, variant), '_blank');
   if (!w) {
     showToast('⚠️ 브라우저가 새 탭을 차단했습니다. 카드의 「👁️ 미리보기」 → 「↗ 새 탭 열기」를 눌러 주세요.');
   }
   return w;
 }
 
-function printPdf(item) {
+function printPdf(item, variant = 'new') {
+  const useOrig = variant === 'orig' && !!item.hasOrig;
+  const label = useOrig ? item.title + ' (기존 원본)' : item.title;
   const container = document.getElementById('printFrames');
   const frame = document.createElement('iframe');
   frame.style.width = '0';
@@ -435,8 +488,8 @@ function printPdf(item) {
   const fallback = (reason) => {
     if (handled) return;
     handled = true;
-    showToast('↗ ' + item.title + ' PDF를 새 탭에서 열었습니다. 새 탭 인쇄 창에서 인쇄해 주세요.');
-    openPdfInNewTab(item);
+    showToast('↗ ' + label + ' PDF를 새 탭에서 열었습니다. 새 탭 인쇄 창에서 인쇄해 주세요.');
+    openPdfInNewTab(item, useOrig ? 'orig' : 'new');
   };
 
   frame.onload = () => {
@@ -448,7 +501,7 @@ function printPdf(item) {
         w.focus();
         w.print();
         handled = true;
-        showToast('🖨️ 인쇄 창을 열었습니다: ' + item.title);
+        showToast('🖨️ 인쇄 창을 열었습니다: ' + label);
       } catch (e) {
         fallback();
       }
@@ -456,7 +509,7 @@ function printPdf(item) {
   };
 
   frame.onerror = () => fallback();
-  frame.src = pdfUrl(item);
+  frame.src = pdfUrl(item, useOrig ? 'orig' : 'new');
   container.appendChild(frame);
 
   setTimeout(() => {
@@ -464,21 +517,37 @@ function printPdf(item) {
   }, 120000);
 }
 
-function openViewer(item) {
+function applyModalVariant(variant) {
+  if (!currentModalItem) return;
+  let v = variant;
+  if (v === 'orig' && !currentModalItem.hasOrig) v = 'new';
+  currentModalVariant = v;
+  const url = pdfUrl(currentModalItem, v);
+  document.getElementById('viewerFrame').src = url + '#view=FitH&toolbar=1';
+  document.getElementById('modalNewTab').href = url;
+  document.getElementById('modalPrintBtn').textContent = v === 'orig' ? '🖨️ 원본 인쇄' : '🖨️ 리디자인 인쇄';
+  document.querySelectorAll('#versionTabs .ver-tab').forEach((b) => {
+    const on = b.dataset.ver === v;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+
+function openViewer(item, variant = 'new') {
   currentModalItem = item;
   document.getElementById('viewerTitle').textContent = '👁️ ' + item.title;
-  document.getElementById('modalNewTab').href = pdfUrl(item);
-  const frame = document.getElementById('viewerFrame');
-  frame.src = pdfUrl(item) + '#view=FitH&toolbar=1';
-  document.getElementById('viewerModal').classList.add('open');
+  document.getElementById('versionTabs').style.display = item.hasOrig ? '' : 'none';
+  applyModalVariant(variant);
+  document.getElementById('previewModal').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
 
 function closeViewer() {
-  document.getElementById('viewerModal').classList.remove('open');
+  document.getElementById('previewModal').classList.remove('open');
   document.getElementById('viewerFrame').src = 'about:blank';
   document.body.style.overflow = '';
   currentModalItem = null;
+  currentModalVariant = 'new';
 }
 
 function renderFiles() {
@@ -496,7 +565,7 @@ function renderFiles() {
   });
 
   document.getElementById('resultCount').textContent =
-    `표시 ${filtered.length}종 / 전체 ${HANDOUTS.length}종 · 총 ${HANDOUTS.reduce((s, f) => s + (f.pages || 1), 0)}페이지`;
+    `표시 ${filtered.length}종 / 전체 ${HANDOUTS.length}종 (기존 원본 ${HANDOUTS.filter((f) => f.hasOrig).length}종 포함) · 총 ${HANDOUTS.reduce((s, f) => s + (f.pages || 1), 0)}페이지`;
 
   if (filtered.length === 0) {
     grid.innerHTML = '<div style="padding:20px; color:#64748b;">조건에 맞는 안내문이 없습니다.</div>';
@@ -552,8 +621,33 @@ function renderFiles() {
       actions.appendChild(driveLink);
     }
 
+    const actionsWrap = document.createElement('div');
+    actionsWrap.className = 'item-actions-wrap';
+    actionsWrap.appendChild(actions);
+
+    if (f.hasOrig) {
+      const origActions = document.createElement('div');
+      origActions.className = 'item-actions orig-actions';
+
+      const origPreviewBtn = document.createElement('button');
+      origPreviewBtn.type = 'button';
+      origPreviewBtn.className = 'orig-btn';
+      origPreviewBtn.textContent = '📄 원본 미리보기';
+      origPreviewBtn.addEventListener('click', () => openViewer(f, 'orig'));
+
+      const origPrintBtn = document.createElement('button');
+      origPrintBtn.type = 'button';
+      origPrintBtn.className = 'orig-btn';
+      origPrintBtn.textContent = '🖨️ 원본 인쇄';
+      origPrintBtn.addEventListener('click', () => printPdf(f, 'orig'));
+
+      origActions.appendChild(origPreviewBtn);
+      origActions.appendChild(origPrintBtn);
+      actionsWrap.appendChild(origActions);
+    }
+
     card.appendChild(top);
-    card.appendChild(actions);
+    card.appendChild(actionsWrap);
     grid.appendChild(card);
   });
 }
@@ -568,15 +662,20 @@ document.querySelectorAll('#catFilters .pill-btn').forEach((btn) => {
   });
 });
 
+document.getElementById('versionTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.ver-tab');
+  if (!btn) return;
+  applyModalVariant(btn.dataset.ver);
+});
 document.getElementById('modalPrintBtn').addEventListener('click', () => {
-  if (currentModalItem) printPdf(currentModalItem);
+  if (currentModalItem) printPdf(currentModalItem, currentModalVariant);
 });
 document.getElementById('modalCloseBtn').addEventListener('click', closeViewer);
-document.getElementById('viewerModal').addEventListener('click', (e) => {
+document.getElementById('previewModal').addEventListener('click', (e) => {
   if (e.target === e.currentTarget) closeViewer();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && document.getElementById('viewerModal').classList.contains('open')) closeViewer();
+  if (e.key === 'Escape' && document.getElementById('previewModal').classList.contains('open')) closeViewer();
 });
 
 renderFiles();
