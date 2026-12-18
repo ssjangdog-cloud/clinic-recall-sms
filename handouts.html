@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>건강한장연합내과의원 · 환자안내문 HWP 인쇄 v1</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --border: #dfe4ea;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #0f766e;
+    --primary-light: #ccfbf1;
+    --ok: #16a34a;
+    --ok-bg: #dcfce7;
+    --warn: #d97706;
+    --warn-bg: #fef3c7;
+    --err: #dc2626;
+    --err-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  header .sub {
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 20px auto;
+    padding: 0 16px 44px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    font-size: 13.5px;
+  }
+  .status-bar.connected {
+    background: var(--ok-bg);
+    border-color: #86efac;
+    color: #14532d;
+  }
+  .status-bar.disconnected {
+    background: var(--warn-bg);
+    border-color: #fde68a;
+    color: #78350f;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.12s;
+    font-family: inherit;
+  }
+  button:hover { background: #f1f5f9; }
+  button.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  button.primary:hover { background: #0d635c; }
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .pill-btn {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+  }
+  .pill-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .right-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .search-input {
+    padding: 7px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 13px;
+    width: 240px;
+    font-family: inherit;
+  }
+  select {
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 10px;
+  }
+  .item-card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .item-card:hover { border-color: #94a3b8; }
+  .item-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .item-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0f172a;
+    word-break: keep-all;
+  }
+  .ext-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #0369a1;
+    flex-shrink: 0;
+  }
+  .ext-badge.hwp {
+    background: #ede9fe;
+    color: #6d28d9;
+  }
+  .item-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .item-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .item-actions a {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 8px;
+    border-radius: 6px;
+  }
+  .item-actions a:hover {
+    background: #f1f5f9;
+    color: var(--text);
+  }
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    display: none;
+    z-index: 9999;
+  }
+</style>
+</head>
+<body>
+<nav class="top-nav"></nav>
+<script src="./suite-nav.js"></script>
+
+<header>
+  <div>
+    <h1>📄 환자안내문 HWP 바로 인쇄</h1>
+    <div class="sub">진료실 PC ‘G:\내 드라이브\환자안내문’ 폴더와 실시간 연동 · 한컴오피스 원본 그대로 인쇄</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div id="statusBar" class="status-bar disconnected">
+      <div id="statusText">🔍 진료실 PC 인쇄 도우미(127.0.0.1:18765) 연결 확인 중...</div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" id="btnReconnect">🔄 연결·폴더 새로고침</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="pill-group" id="catFilters">
+        <button type="button" class="pill-btn active" data-cat="all">전체</button>
+        <button type="button" class="pill-btn" data-cat="dm">당뇨·비만</button>
+        <button type="button" class="pill-btn" data-cat="cv">고혈압·고지혈·심장</button>
+        <button type="button" class="pill-btn" data-cat="thyroid">갑상선</button>
+        <button type="button" class="pill-btn" data-cat="gi">위·대장·간·담낭</button>
+        <button type="button" class="pill-btn" data-cat="etc">골다공증·결핵·기타</button>
+      </div>
+
+      <div class="right-tools">
+        <label style="font-size:12.5px; color:#475569; font-weight:700;">인쇄 부수
+          <select id="copiesSelect">
+            <option value="1" selected>1부</option>
+            <option value="2">2부</option>
+            <option value="3">3부</option>
+            <option value="4">4부</option>
+            <option value="5">5부</option>
+          </select>
+        </label>
+        <input class="search-input" id="searchInput" type="text" placeholder="안내문 검색 (예: 당뇨, 갑상선, 마운자로)" />
+      </div>
+    </div>
+
+    <div class="grid" id="fileGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const HELPER_URL = 'http://127.0.0.1:18765';
+
+const FALLBACK_FILES = [
+  { name: '위대장내시경검진결과(양면양면양면)-최신.hwp', ext: 'hwp', modified: '2026-12-18', link: 'https://drive.google.com/file/d/12ya0RELTvfNgGluJMGMP7ig_1O7JLDPE/view' },
+  { name: '가정혈압(앞면).hwp', ext: 'hwp', modified: '2026-12-18', link: 'https://drive.google.com/file/d/17_a8-5oMUV4DHnXY6RHG89nRWkGmL13H/view' },
+  { name: '가정혈압(뒷면).hwp', ext: 'hwp', modified: '2026-12-18', link: 'https://drive.google.com/file/d/1hrScZGraqUZLz5AjEkb8_oKvBRxbUorm/view' },
+  { name: '골다공증초진.hwpx', ext: 'hwpx', modified: '2026-11-20', link: 'https://drive.google.com/file/d/17oOUro9iinT1q3JziRYjxsUyq-zGAjrF/view' },
+  { name: '비만문진표(26-11-05).hwp', ext: 'hwp', modified: '2026-11-05', link: 'https://drive.google.com/file/d/1l49RMlsYC1Nb-WAwQaJbNVdyh7pMNcsa/view' },
+  { name: '포사맥스, 아미카본.hwpx', ext: 'hwpx', modified: '2026-10-27', link: 'https://drive.google.com/file/d/1pRac28INplm0_lc32Y8jrzS1-8n2rna_/view' },
+  { name: '미주신경성 실신.hwp', ext: 'hwp', modified: '2026-10-15', link: 'https://drive.google.com/file/d/1ji53gQ_YWsqnUNMqJ-Wv9fx5EZkJS3Bo/view' },
+  { name: '당뇨 sheet.hwp', ext: 'hwp', modified: '2026-09-28', link: 'https://drive.google.com/file/d/1ZdfgLdLkLkhbcvBcwDTRPK3PUr3x5hvo/view' },
+  { name: '당뇨병으로 처음 오신 분들께.hwp', ext: 'hwp', modified: '2026-09-28', link: 'https://drive.google.com/file/d/1sPhhU9JwtzlKKqx6exLq-0oftYEyubBT/view' },
+  { name: '비활동성  잠복 결핵 감염 치료.hwpx', ext: 'hwpx', modified: '2026-09-18', link: 'https://drive.google.com/file/d/1HcOFh-36SnBFgKQ6WY1Q82ciMMyZIBxm/view' },
+  { name: '헬리코박터1.hwp', ext: 'hwp', modified: '2026-08-10', link: 'https://drive.google.com/file/d/173Z5R6zFvMP2abZ9naInxwf5nhrdZ_WF/view' },
+  { name: '심방세동2-환자용.hwp', ext: 'hwp', modified: '2026-07-14', link: 'https://drive.google.com/file/d/18njkoU4SQT5dpMcXGWvinONHjG8BJJbC/view' },
+  { name: '프롤리아 치료시 치과 치료.hwpx', ext: 'hwpx', modified: '2026-07-01', link: 'https://drive.google.com/file/d/1rgnIoZHZXqB8XLBm2QlpBRq2cUrO0Mq4/view' },
+  { name: '고혈압으로 처음 오신 분들께.hwpx', ext: 'hwpx', modified: '2026-05-12', link: 'https://drive.google.com/file/d/1VevYQF6JCBdq5PEugUeMnObWiyWvnhKw/view' },
+  { name: '고지혈증.hwpx', ext: 'hwpx', modified: '2026-04-17', link: 'https://drive.google.com/file/d/1WW1JXrYS0IP8nd-xSGWXaHJDUnOCs0Mv/view' },
+  { name: '간기능 이상으로 처음 오신 분들께.hwp', ext: 'hwp', modified: '2026-04-07', link: 'https://drive.google.com/file/d/1FiNe5-Pn-bkSdmw4PCp-FpdI6h2KZCUR/view' },
+  { name: '마운자로.hwpx', ext: 'hwpx', modified: '2026-02-07', link: 'https://drive.google.com/file/d/1y00jeFWY1PNP0hjiL7J9h0Z1DyGKXvjS/view' },
+  { name: '위고비.hwpx', ext: 'hwpx', modified: '2026-02-06', link: 'https://drive.google.com/file/d/1ISxJZTPjul9CRjYszD9mphxolJnOpmU8/view' },
+  { name: '인슐린사용에대해서   .hwpx', ext: 'hwpx', modified: '2025-12-05', link: 'https://drive.google.com/file/d/1qhzcmiNdcIyk0z13Nhl3bx3QTY-ViFnc/view' },
+  { name: '큐시미아 설명문.hwpx', ext: 'hwpx', modified: '2025-08-24', link: 'https://drive.google.com/file/d/1SUfeA_WRNsC5RVk8PRsyBixix1rHjrrB/view' },
+  { name: '점막하 병변.hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/1d5CCBQpkPJJUTN7LUzaNJ3_l2Zn2rrZS/view' },
+  { name: '공황장애와 불안증  .hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/1CbvQNlNUDnnVWeDi8BPLrKpZfkWz-J4g/view' },
+  { name: '일시적 갑상선 이상.hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/1wkTDJk3Bn6pPQrtMHFWNGHmeRIpykt9u/view' },
+  { name: '하시모토 갑상선염에 대하여.hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/1R4k-lMSRbilwhRKKoyPhjA_05QvRoU5U/view' },
+  { name: '갑상선 기능에 대하여.hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/1up7Mao8jzXgwZG3DrdWRS3DI5mV1G3Qu/view' },
+  { name: '담낭결석  .hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/10Xw4cYXXG4bQ_aYHzuXnIHRdcFkad3jq/view' },
+  { name: '담낭 용종  .hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/17QzAL41YMcsI_UAvuve3JRpW8VhyIPFZ/view' },
+  { name: '갑상선 기능항진증 치료 약물에 대해서.hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/1WzZOz8QeyPWORvXLP6cNEw68iztYGTR0/view' },
+  { name: '위궤양설명문.hwpx', ext: 'hwpx', modified: '2025-06-13', link: 'https://drive.google.com/file/d/1YjBNmBB7QmzwusjKjFIXRn9AtVV7awm3/view' },
+  { name: 'C형 간염 치료에 대하여.hwpx', ext: 'hwpx', modified: '2025-02-09', link: 'https://drive.google.com/file/d/15rPjc2Z8kjyURDwN4pUw418W6D1ZX6hI/view' },
+  { name: '삭센다.hwpx', ext: 'hwpx', modified: '2024-12-28', link: 'https://drive.google.com/file/d/1Dtsm04rjkysoGHPywGR2IY0llI5kD1lI/view' },
+  { name: '조절안되는 원인.hwpx', ext: 'hwpx', modified: '2024-08-27', link: 'https://drive.google.com/file/d/1_bMCt3qgvVNxtMzjN-aiVirQobT-OX97/view' }
+];
+
+let isConnected = false;
+let currentFiles = FALLBACK_FILES.slice();
+let activeCat = 'all';
+
+const driveLinkMap = {};
+FALLBACK_FILES.forEach((f) => { driveLinkMap[f.name] = f.link; });
+
+function classifyFile(name) {
+  const n = name.toLowerCase();
+  if (/당뇨|인슐린|비만|마운자로|위고비|삭센다|큐시미아/.test(n)) return 'dm';
+  if (/혈압|고지혈|심방세동|미주신경/.test(n)) return 'cv';
+  if (/갑상선|하시모토/.test(n)) return 'thyroid';
+  if (/내시경|위궤양|헬리코박터|점막하|간염|간기능|담낭/.test(n)) return 'gi';
+  return 'etc';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+}
+
+async function checkHelper() {
+  const bar = document.getElementById('statusBar');
+  const txt = document.getElementById('statusText');
+  try {
+    const res = await fetch(HELPER_URL + '/list', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data.ok || !Array.isArray(data.files)) throw new Error('응답 형식 오류');
+    isConnected = true;
+    currentFiles = data.files.map((f) => ({
+      name: f.name,
+      ext: f.ext,
+      modified: f.modified,
+      link: driveLinkMap[f.name] || ''
+    }));
+    bar.className = 'status-bar connected';
+    txt.innerHTML = `🟢 <strong>PC 인쇄 도우미 연결됨</strong> · <code>${data.folder}</code> (${currentFiles.length}개 파일)`;
+  } catch (e) {
+    isConnected = false;
+    currentFiles = FALLBACK_FILES.slice();
+    bar.className = 'status-bar disconnected';
+    txt.innerHTML = '🟡 <strong>PC 인쇄 도우미 미연결</strong> · 진료실 PC에서 <code>환자안내문_인쇄도우미_실행.bat</code>을 실행하면 한컴오피스 바로 인쇄가 됩니다.';
+  }
+  renderFiles();
+}
+
+async function sendAction(endpoint, name, btn) {
+  if (!isConnected) {
+    showToast('진료실 PC에서 환자안내문_인쇄도우미_실행.bat을 먼저 켜 주세요.');
+    return;
+  }
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = endpoint === '/print' ? '⏳ 인쇄 중...' : '⏳ 여는 중...';
+  try {
+    const copies = parseInt(document.getElementById('copiesSelect').value, 10) || 1;
+    const res = await fetch(HELPER_URL + endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, copies })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || '요청 실패');
+    showToast(endpoint === '/print' ? `🖨️ 인쇄 요청 완료 (${copies}부): ${name}` : `📂 한컴오피스에서 열었습니다: ${name}`);
+  } catch (e) {
+    showToast('❌ 실패: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
+}
+
+function renderFiles() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const grid = document.getElementById('fileGrid');
+  grid.innerHTML = '';
+
+  const filtered = currentFiles.filter((f) => {
+    if (activeCat !== 'all' && classifyFile(f.name) !== activeCat) return false;
+    if (q && !f.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div style="padding:20px; color:#64748b;">조건에 맞는 안내문이 없습니다.</div>';
+    return;
+  }
+
+  filtered.forEach((f) => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+
+    const cleanTitle = f.name.replace(/\.(hwp|hwpx)$/i, '').trim();
+
+    const top = document.createElement('div');
+    top.className = 'item-top';
+    top.innerHTML = `
+      <div>
+        <div class="item-title">${cleanTitle}</div>
+        <div class="item-meta">수정 ${f.modified || '-'}</div>
+      </div>
+      <span class="ext-badge ${f.ext === 'hwp' ? 'hwp' : ''}">.${(f.ext || 'hwp').toUpperCase()}</span>
+    `;
+
+    const actions = document.createElement('div');
+    actions.className = 'item-actions';
+
+    const printBtn = document.createElement('button');
+    printBtn.type = 'button';
+    printBtn.className = 'primary';
+    printBtn.textContent = '🖨️ 바로 인쇄';
+    printBtn.addEventListener('click', () => sendAction('/print', f.name, printBtn));
+
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.textContent = '📂 한글로 열기';
+    openBtn.addEventListener('click', () => sendAction('/open', f.name, openBtn));
+
+    actions.appendChild(printBtn);
+    actions.appendChild(openBtn);
+
+    if (f.link) {
+      const a = document.createElement('a');
+      a.href = f.link;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = '드라이브 보기';
+      actions.appendChild(a);
+    }
+
+    card.appendChild(top);
+    card.appendChild(actions);
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById('btnReconnect').addEventListener('click', checkHelper);
+document.getElementById('searchInput').addEventListener('input', renderFiles);
+document.querySelectorAll('#catFilters .pill-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#catFilters .pill-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCat = btn.dataset.cat;
+    renderFiles();
+  });
+});
+
+checkHelper();
+</script>
+</body>
+</html>

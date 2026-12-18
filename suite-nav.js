@@ -39,10 +39,17 @@
       getUrl: function () {
         return 'https://ssjangdog-cloud.github.io/clinic-recall-sms/certificate.html';
       }
+    },
+    {
+      id: 'handouts',
+      label: '📄 환자안내문',
+      getUrl: function () {
+        return 'https://ssjangdog-cloud.github.io/clinic-recall-sms/handouts.html';
+      }
     }
   ];
 
-  const DEFAULT_ORDER = ['medi', 'recall', 'lab', 'ppurio', 'cert'];
+  const DEFAULT_ORDER = ['medi', 'recall', 'lab', 'ppurio', 'cert', 'handouts'];
 
   function detectActiveId() {
     const p = location.pathname.toLowerCase();
@@ -50,6 +57,7 @@
     if (p.indexOf('lab.html') !== -1) return 'lab';
     if (p.indexOf('ppurio.html') !== -1) return 'ppurio';
     if (p.indexOf('certificate.html') !== -1) return 'cert';
+    if (p.indexOf('handouts.html') !== -1) return 'handouts';
     return 'recall';
   }
 
