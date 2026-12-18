@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>건강한장연합내과의원 · 환자안내문 HWP 인쇄 v1</title>
+<title>건강한장연합내과의원 · 환자안내문 PDF 인쇄 v2</title>
 <style>
   :root {
     --bg: #f5f7fa;
@@ -45,7 +45,7 @@
   }
   header .sub {
     font-size: 13px;
-    opacity: 0.9;
+    opacity: 0.92;
   }
   .container {
     max-width: 1280px;
@@ -68,19 +68,15 @@
     gap: 10px;
     padding: 12px 14px;
     border-radius: 8px;
-    border: 1px solid var(--border);
+    border: 1px solid #86efac;
+    background: var(--ok-bg);
+    color: #14532d;
     margin-bottom: 14px;
     font-size: 13.5px;
   }
-  .status-bar.connected {
-    background: var(--ok-bg);
-    border-color: #86efac;
-    color: #14532d;
-  }
-  .status-bar.disconnected {
-    background: var(--warn-bg);
-    border-color: #fde68a;
-    color: #78350f;
+  .status-bar .stat-sub {
+    font-size: 12.5px;
+    opacity: 0.85;
   }
   .controls {
     display: flex;
@@ -142,16 +138,13 @@
     border: 1px solid #cbd5e1;
     border-radius: 7px;
     font-size: 13px;
-    width: 240px;
+    width: 250px;
     font-family: inherit;
   }
-  select {
-    padding: 7px 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    font-size: 13px;
-    font-family: inherit;
-    background: #fff;
+  .result-count {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 0 0 10px;
   }
   .grid {
     display: grid;
@@ -186,17 +179,14 @@
     font-weight: 700;
     padding: 2px 7px;
     border-radius: 999px;
-    background: #e0f2fe;
-    color: #0369a1;
-    flex-shrink: 0;
-  }
-  .ext-badge.hwp {
     background: #ede9fe;
     color: #6d28d9;
+    flex-shrink: 0;
   }
   .item-meta {
     font-size: 12px;
     color: var(--muted);
+    margin-top: 2px;
   }
   .item-actions {
     display: flex;
@@ -215,6 +205,72 @@
     background: #f1f5f9;
     color: var(--text);
   }
+  /* 미리보기 모달 */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9000;
+    padding: 16px;
+  }
+  .modal.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    width: min(1100px, 96vw);
+    height: min(92vh, 1100px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+  }
+  .modal-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: #f8fafc;
+  }
+  .modal-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .modal-btns {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .modal-btns a {
+    font-size: 12.5px;
+    color: var(--primary);
+    text-decoration: none;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #fff;
+    font-weight: 600;
+  }
+  .modal-btns a:hover { background: #f1f5f9; }
+  .modal-body {
+    flex: 1;
+    background: #475569;
+    min-height: 0;
+  }
+  .modal-body iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #fff;
+  }
   .toast {
     position: fixed;
     bottom: 22px;
@@ -228,6 +284,15 @@
     box-shadow: 0 4px 12px rgba(0,0,0,0.18);
     display: none;
     z-index: 9999;
+    max-width: min(420px, 90vw);
+  }
+  .print-frames {
+    position: fixed;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    left: -9999px;
+    top: -9999px;
   }
 </style>
 </head>
@@ -237,18 +302,16 @@
 
 <header>
   <div>
-    <h1>📄 환자안내문 HWP 바로 인쇄</h1>
-    <div class="sub">진료실 PC ‘G:\내 드라이브\환자안내문’ 폴더와 실시간 연동 · 한컴오피스 원본 그대로 인쇄</div>
+    <h1>📄 환자안내문 PDF 바로 인쇄</h1>
+    <div class="sub">32종 전체 PDF 변환 완료 · 바로 인쇄 · 미리보기 · 드라이브 원본</div>
   </div>
 </header>
 
 <div class="container">
   <div class="card">
-    <div id="statusBar" class="status-bar disconnected">
-      <div id="statusText">🔍 진료실 PC 인쇄 도우미(127.0.0.1:18765) 연결 확인 중...</div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <button type="button" id="btnReconnect">🔄 연결·폴더 새로고침</button>
-      </div>
+    <div id="statusBar" class="status-bar">
+      <div id="statusText">✅ <strong>PDF 32종 변환 완료</strong> · 성공 32 / 실패 0 · 총 37페이지</div>
+      <div class="stat-sub">어느 PC·태블릿에서나 바로 인쇄와 미리보기가 됩니다.</div>
     </div>
 
     <div class="controls">
@@ -262,77 +325,84 @@
       </div>
 
       <div class="right-tools">
-        <label style="font-size:12.5px; color:#475569; font-weight:700;">인쇄 부수
-          <select id="copiesSelect">
-            <option value="1" selected>1부</option>
-            <option value="2">2부</option>
-            <option value="3">3부</option>
-            <option value="4">4부</option>
-            <option value="5">5부</option>
-          </select>
-        </label>
         <input class="search-input" id="searchInput" type="text" placeholder="안내문 검색 (예: 당뇨, 갑상선, 마운자로)" />
       </div>
     </div>
 
+    <div class="result-count" id="resultCount"></div>
     <div class="grid" id="fileGrid"></div>
   </div>
 </div>
 
+<!-- 미리보기 모달 -->
+<div class="modal" id="viewerModal" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="viewerTitle">미리보기</div>
+      <div class="modal-btns">
+        <button type="button" class="primary" id="modalPrintBtn">🖨️ 인쇄</button>
+        <a id="modalNewTab" href="#" target="_blank" rel="noopener">↗ 새 탭 열기</a>
+        <button type="button" id="modalCloseBtn">✕ 닫기</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <iframe id="viewerFrame" title="환자안내문 미리보기"></iframe>
+    </div>
+  </div>
+</div>
+
+<div class="print-frames" id="printFrames" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>
 
 <script>
-const HELPER_URL = 'http://127.0.0.1:18765';
-
-const FALLBACK_FILES = [
-  { name: '위대장내시경검진결과(양면양면양면)-최신.hwp', ext: 'hwp', modified: '2026-12-18', link: 'https://drive.google.com/file/d/12ya0RELTvfNgGluJMGMP7ig_1O7JLDPE/view' },
-  { name: '가정혈압(앞면).hwp', ext: 'hwp', modified: '2026-12-18', link: 'https://drive.google.com/file/d/17_a8-5oMUV4DHnXY6RHG89nRWkGmL13H/view' },
-  { name: '가정혈압(뒷면).hwp', ext: 'hwp', modified: '2026-12-18', link: 'https://drive.google.com/file/d/1hrScZGraqUZLz5AjEkb8_oKvBRxbUorm/view' },
-  { name: '골다공증초진.hwpx', ext: 'hwpx', modified: '2026-11-20', link: 'https://drive.google.com/file/d/17oOUro9iinT1q3JziRYjxsUyq-zGAjrF/view' },
-  { name: '비만문진표(26-11-05).hwp', ext: 'hwp', modified: '2026-11-05', link: 'https://drive.google.com/file/d/1l49RMlsYC1Nb-WAwQaJbNVdyh7pMNcsa/view' },
-  { name: '포사맥스, 아미카본.hwpx', ext: 'hwpx', modified: '2026-10-27', link: 'https://drive.google.com/file/d/1pRac28INplm0_lc32Y8jrzS1-8n2rna_/view' },
-  { name: '미주신경성 실신.hwp', ext: 'hwp', modified: '2026-10-15', link: 'https://drive.google.com/file/d/1ji53gQ_YWsqnUNMqJ-Wv9fx5EZkJS3Bo/view' },
-  { name: '당뇨 sheet.hwp', ext: 'hwp', modified: '2026-09-28', link: 'https://drive.google.com/file/d/1ZdfgLdLkLkhbcvBcwDTRPK3PUr3x5hvo/view' },
-  { name: '당뇨병으로 처음 오신 분들께.hwp', ext: 'hwp', modified: '2026-09-28', link: 'https://drive.google.com/file/d/1sPhhU9JwtzlKKqx6exLq-0oftYEyubBT/view' },
-  { name: '비활동성  잠복 결핵 감염 치료.hwpx', ext: 'hwpx', modified: '2026-09-18', link: 'https://drive.google.com/file/d/1HcOFh-36SnBFgKQ6WY1Q82ciMMyZIBxm/view' },
-  { name: '헬리코박터1.hwp', ext: 'hwp', modified: '2026-08-10', link: 'https://drive.google.com/file/d/173Z5R6zFvMP2abZ9naInxwf5nhrdZ_WF/view' },
-  { name: '심방세동2-환자용.hwp', ext: 'hwp', modified: '2026-07-14', link: 'https://drive.google.com/file/d/18njkoU4SQT5dpMcXGWvinONHjG8BJJbC/view' },
-  { name: '프롤리아 치료시 치과 치료.hwpx', ext: 'hwpx', modified: '2026-07-01', link: 'https://drive.google.com/file/d/1rgnIoZHZXqB8XLBm2QlpBRq2cUrO0Mq4/view' },
-  { name: '고혈압으로 처음 오신 분들께.hwpx', ext: 'hwpx', modified: '2026-05-12', link: 'https://drive.google.com/file/d/1VevYQF6JCBdq5PEugUeMnObWiyWvnhKw/view' },
-  { name: '고지혈증.hwpx', ext: 'hwpx', modified: '2026-04-17', link: 'https://drive.google.com/file/d/1WW1JXrYS0IP8nd-xSGWXaHJDUnOCs0Mv/view' },
-  { name: '간기능 이상으로 처음 오신 분들께.hwp', ext: 'hwp', modified: '2026-04-07', link: 'https://drive.google.com/file/d/1FiNe5-Pn-bkSdmw4PCp-FpdI6h2KZCUR/view' },
-  { name: '마운자로.hwpx', ext: 'hwpx', modified: '2026-02-07', link: 'https://drive.google.com/file/d/1y00jeFWY1PNP0hjiL7J9h0Z1DyGKXvjS/view' },
-  { name: '위고비.hwpx', ext: 'hwpx', modified: '2026-02-06', link: 'https://drive.google.com/file/d/1ISxJZTPjul9CRjYszD9mphxolJnOpmU8/view' },
-  { name: '인슐린사용에대해서   .hwpx', ext: 'hwpx', modified: '2025-12-05', link: 'https://drive.google.com/file/d/1qhzcmiNdcIyk0z13Nhl3bx3QTY-ViFnc/view' },
-  { name: '큐시미아 설명문.hwpx', ext: 'hwpx', modified: '2025-08-24', link: 'https://drive.google.com/file/d/1SUfeA_WRNsC5RVk8PRsyBixix1rHjrrB/view' },
-  { name: '점막하 병변.hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/1d5CCBQpkPJJUTN7LUzaNJ3_l2Zn2rrZS/view' },
-  { name: '공황장애와 불안증  .hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/1CbvQNlNUDnnVWeDi8BPLrKpZfkWz-J4g/view' },
-  { name: '일시적 갑상선 이상.hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/1wkTDJk3Bn6pPQrtMHFWNGHmeRIpykt9u/view' },
-  { name: '하시모토 갑상선염에 대하여.hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/1R4k-lMSRbilwhRKKoyPhjA_05QvRoU5U/view' },
-  { name: '갑상선 기능에 대하여.hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/1up7Mao8jzXgwZG3DrdWRS3DI5mV1G3Qu/view' },
-  { name: '담낭결석  .hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/10Xw4cYXXG4bQ_aYHzuXnIHRdcFkad3jq/view' },
-  { name: '담낭 용종  .hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/17QzAL41YMcsI_UAvuve3JRpW8VhyIPFZ/view' },
-  { name: '갑상선 기능항진증 치료 약물에 대해서.hwpx', ext: 'hwpx', modified: '2025-07-23', link: 'https://drive.google.com/file/d/1WzZOz8QeyPWORvXLP6cNEw68iztYGTR0/view' },
-  { name: '위궤양설명문.hwpx', ext: 'hwpx', modified: '2025-06-13', link: 'https://drive.google.com/file/d/1YjBNmBB7QmzwusjKjFIXRn9AtVV7awm3/view' },
-  { name: 'C형 간염 치료에 대하여.hwpx', ext: 'hwpx', modified: '2025-02-09', link: 'https://drive.google.com/file/d/15rPjc2Z8kjyURDwN4pUw418W6D1ZX6hI/view' },
-  { name: '삭센다.hwpx', ext: 'hwpx', modified: '2024-12-28', link: 'https://drive.google.com/file/d/1Dtsm04rjkysoGHPywGR2IY0llI5kD1lI/view' },
-  { name: '조절안되는 원인.hwpx', ext: 'hwpx', modified: '2024-08-27', link: 'https://drive.google.com/file/d/1_bMCt3qgvVNxtMzjN-aiVirQobT-OX97/view' }
+const HANDOUTS = [
+  {"id":"h01","title":"위대장내시경검진결과(양면양면양면)-최신","ext":"hwp","cat":"gi","pages":5,"modified":"2026-12-18","link":"https://drive.google.com/file/d/12ya0RELTvfNgGluJMGMP7ig_1O7JLDPE/view","kb":332},
+  {"id":"h02","title":"가정혈압(뒷면)","ext":"hwp","cat":"cv","pages":1,"modified":"2026-12-18","link":"https://drive.google.com/file/d/1hrScZGraqUZLz5AjEkb8_oKvBRxbUorm/view","kb":16},
+  {"id":"h03","title":"가정혈압(앞면)","ext":"hwp","cat":"cv","pages":1,"modified":"2026-12-18","link":"https://drive.google.com/file/d/17_a8-5oMUV4DHnXY6RHG89nRWkGmL13H/view","kb":46},
+  {"id":"h04","title":"골다공증초진","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-11-20","link":"https://drive.google.com/file/d/17oOUro9iinT1q3JziRYjxsUyq-zGAjrF/view","kb":38},
+  {"id":"h05","title":"비만문진표(26-11-05)","ext":"hwp","cat":"dm","pages":1,"modified":"2026-11-05","link":"https://drive.google.com/file/d/1l49RMlsYC1Nb-WAwQaJbNVdyh7pMNcsa/view","kb":33},
+  {"id":"h06","title":"포사맥스, 아미카본","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-10-27","link":"https://drive.google.com/file/d/1pRac28INplm0_lc32Y8jrzS1-8n2rna_/view","kb":20},
+  {"id":"h07","title":"미주신경성 실신","ext":"hwp","cat":"cv","pages":1,"modified":"2026-10-15","link":"https://drive.google.com/file/d/1ji53gQ_YWsqnUNMqJ-Wv9fx5EZkJS3Bo/view","kb":48},
+  {"id":"h08","title":"당뇨 sheet","ext":"hwp","cat":"dm","pages":1,"modified":"2026-09-28","link":"https://drive.google.com/file/d/1ZdfgLdLkLkhbcvBcwDTRPK3PUr3x5hvo/view","kb":16},
+  {"id":"h09","title":"당뇨병으로 처음 오신 분들께","ext":"hwp","cat":"dm","pages":1,"modified":"2026-09-28","link":"https://drive.google.com/file/d/1sPhhU9JwtzlKKqx6exLq-0oftYEyubBT/view","kb":52},
+  {"id":"h10","title":"비활동성 잠복 결핵 감염 치료","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-09-18","link":"https://drive.google.com/file/d/1HcOFh-36SnBFgKQ6WY1Q82ciMMyZIBxm/view","kb":33},
+  {"id":"h11","title":"헬리코박터1","ext":"hwp","cat":"gi","pages":1,"modified":"2026-08-10","link":"https://drive.google.com/file/d/173Z5R6zFvMP2abZ9naInxwf5nhrdZ_WF/view","kb":33},
+  {"id":"h12","title":"심방세동2-환자용","ext":"hwp","cat":"cv","pages":1,"modified":"2026-07-14","link":"https://drive.google.com/file/d/18njkoU4SQT5dpMcXGWvinONHjG8BJJbC/view","kb":51},
+  {"id":"h13","title":"프롤리아 치료시 치과 치료","ext":"hwpx","cat":"etc","pages":1,"modified":"2026-07-01","link":"https://drive.google.com/file/d/1rgnIoZHZXqB8XLBm2QlpBRq2cUrO0Mq4/view","kb":53},
+  {"id":"h14","title":"고혈압으로 처음 오신 분들께","ext":"hwpx","cat":"cv","pages":1,"modified":"2026-05-12","link":"https://drive.google.com/file/d/1VevYQF6JCBdq5PEugUeMnObWiyWvnhKw/view","kb":42},
+  {"id":"h15","title":"고지혈증","ext":"hwpx","cat":"cv","pages":1,"modified":"2026-04-17","link":"https://drive.google.com/file/d/1WW1JXrYS0IP8nd-xSGWXaHJDUnOCs0Mv/view","kb":44},
+  {"id":"h16","title":"간기능 이상으로 처음 오신 분들께","ext":"hwp","cat":"gi","pages":1,"modified":"2026-04-07","link":"https://drive.google.com/file/d/1FiNe5-Pn-bkSdmw4PCp-FpdI6h2KZCUR/view","kb":39},
+  {"id":"h17","title":"마운자로","ext":"hwpx","cat":"dm","pages":1,"modified":"2026-02-07","link":"https://drive.google.com/file/d/1y00jeFWY1PNP0hjiL7J9h0Z1DyGKXvjS/view","kb":57},
+  {"id":"h18","title":"위고비","ext":"hwpx","cat":"dm","pages":1,"modified":"2026-02-05","link":"https://drive.google.com/file/d/1ISxJZTPjul9CRjYszD9mphxolJnOpmU8/view","kb":52},
+  {"id":"h19","title":"인슐린사용에대해서","ext":"hwpx","cat":"dm","pages":1,"modified":"2025-12-05","link":"https://drive.google.com/file/d/1qhzcmiNdcIyk0z13Nhl3bx3QTY-ViFnc/view","kb":61},
+  {"id":"h20","title":"큐시미아 설명문","ext":"hwpx","cat":"dm","pages":1,"modified":"2025-08-24","link":"https://drive.google.com/file/d/1SUfeA_WRNsC5RVk8PRsyBixix1rHjrrB/view","kb":43},
+  {"id":"h21","title":"점막하 병변","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1d5CCBQpkPJJUTN7LUzaNJ3_l2Zn2rrZS/view","kb":23},
+  {"id":"h22","title":"공황장애와 불안증","ext":"hwpx","cat":"etc","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1CbvQNlNUDnnVWeDi8BPLrKpZfkWz-J4g/view","kb":27},
+  {"id":"h23","title":"일시적 갑상선 이상","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1wkTDJk3Bn6pPQrtMHFWNGHmeRIpykt9u/view","kb":35},
+  {"id":"h24","title":"하시모토 갑상선염에 대하여","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1R4k-lMSRbilwhRKKoyPhjA_05QvRoU5U/view","kb":37},
+  {"id":"h25","title":"갑상선 기능에 대하여","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1up7Mao8jzXgwZG3DrdWRS3DI5mV1G3Qu/view","kb":31},
+  {"id":"h26","title":"담낭결석","ext":"hwpx","cat":"gi","pages":2,"modified":"2025-07-23","link":"https://drive.google.com/file/d/10Xw4cYXXG4bQ_aYHzuXnIHRdcFkad3jq/view","kb":41},
+  {"id":"h27","title":"담낭 용종","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/17QzAL41YMcsI_UAvuve3JRpW8VhyIPFZ/view","kb":23},
+  {"id":"h28","title":"갑상선 기능항진증 치료 약물에 대해서","ext":"hwpx","cat":"thyroid","pages":1,"modified":"2025-07-23","link":"https://drive.google.com/file/d/1WzZOz8QeyPWORvXLP6cNEw68iztYGTR0/view","kb":24},
+  {"id":"h29","title":"위궤양설명문","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-06-13","link":"https://drive.google.com/file/d/1YjBNmBB7QmzwusjKjFIXRn9AtVV7awm3/view","kb":28},
+  {"id":"h30","title":"C형 간염 치료에 대하여","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-02-09","link":"https://drive.google.com/file/d/15rPjc2Z8kjyURDwN4pUw418W6D1ZX6hI/view","kb":20},
+  {"id":"h31","title":"삭센다","ext":"hwpx","cat":"dm","pages":1,"modified":"2024-12-28","link":"https://drive.google.com/file/d/1Dtsm04rjkysoGHPywGR2IY0llI5kD1lI/view","kb":52},
+  {"id":"h32","title":"조절안되는 원인","ext":"hwpx","cat":"etc","pages":1,"modified":"2024-08-27","link":"https://drive.google.com/file/d/1_bMCt3qgvVNxtMzjN-aiVirQobT-OX97/view","kb":37}
 ];
 
-let isConnected = false;
-let currentFiles = FALLBACK_FILES.slice();
+const CAT_LABEL = {
+  dm: '당뇨·비만',
+  cv: '고혈압·고지혈·심장',
+  thyroid: '갑상선',
+  gi: '위·대장·간·담낭',
+  etc: '골다공증·결핵·기타'
+};
+
 let activeCat = 'all';
+let currentModalItem = null;
 
-const driveLinkMap = {};
-FALLBACK_FILES.forEach((f) => { driveLinkMap[f.name] = f.link; });
-
-function classifyFile(name) {
-  const n = name.toLowerCase();
-  if (/당뇨|인슐린|비만|마운자로|위고비|삭센다|큐시미아/.test(n)) return 'dm';
-  if (/혈압|고지혈|심방세동|미주신경/.test(n)) return 'cv';
-  if (/갑상선|하시모토/.test(n)) return 'thyroid';
-  if (/내시경|위궤양|헬리코박터|점막하|간염|간기능|담낭/.test(n)) return 'gi';
-  return 'etc';
+function pdfUrl(item) {
+  return './handouts/' + item.id + '.pdf';
 }
 
 function showToast(msg) {
@@ -340,59 +410,73 @@ function showToast(msg) {
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+  showToast._timer = setTimeout(() => { t.style.display = 'none'; }, 3000);
 }
 
-async function checkHelper() {
-  const bar = document.getElementById('statusBar');
-  const txt = document.getElementById('statusText');
-  try {
-    const res = await fetch(HELPER_URL + '/list', { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    if (!data.ok || !Array.isArray(data.files)) throw new Error('응답 형식 오류');
-    isConnected = true;
-    currentFiles = data.files.map((f) => ({
-      name: f.name,
-      ext: f.ext,
-      modified: f.modified,
-      link: driveLinkMap[f.name] || ''
-    }));
-    bar.className = 'status-bar connected';
-    txt.innerHTML = `🟢 <strong>PC 인쇄 도우미 연결됨</strong> · <code>${data.folder}</code> (${currentFiles.length}개 파일)`;
-  } catch (e) {
-    isConnected = false;
-    currentFiles = FALLBACK_FILES.slice();
-    bar.className = 'status-bar disconnected';
-    txt.innerHTML = '🟡 <strong>PC 인쇄 도우미 미연결</strong> · 진료실 PC에서 <code>환자안내문_인쇄도우미_실행.bat</code>을 실행하면 한컴오피스 바로 인쇄가 됩니다.';
+function openPdfInNewTab(item) {
+  const w = window.open(pdfUrl(item), '_blank');
+  if (!w) {
+    showToast('⚠️ 브라우저가 새 탭을 차단했습니다. 카드의 「👁️ 미리보기」 → 「↗ 새 탭 열기」를 눌러 주세요.');
   }
-  renderFiles();
+  return w;
 }
 
-async function sendAction(endpoint, name, btn) {
-  if (!isConnected) {
-    showToast('진료실 PC에서 환자안내문_인쇄도우미_실행.bat을 먼저 켜 주세요.');
-    return;
-  }
-  const orig = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = endpoint === '/print' ? '⏳ 인쇄 중...' : '⏳ 여는 중...';
-  try {
-    const copies = parseInt(document.getElementById('copiesSelect').value, 10) || 1;
-    const res = await fetch(HELPER_URL + endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, copies })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) throw new Error(data.error || '요청 실패');
-    showToast(endpoint === '/print' ? `🖨️ 인쇄 요청 완료 (${copies}부): ${name}` : `📂 한컴오피스에서 열었습니다: ${name}`);
-  } catch (e) {
-    showToast('❌ 실패: ' + e.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = orig;
-  }
+function printPdf(item) {
+  const container = document.getElementById('printFrames');
+  const frame = document.createElement('iframe');
+  frame.style.width = '0';
+  frame.style.height = '0';
+  frame.style.border = '0';
+  frame.setAttribute('aria-hidden', 'true');
+  let handled = false;
+
+  const fallback = (reason) => {
+    if (handled) return;
+    handled = true;
+    showToast('↗ ' + item.title + ' PDF를 새 탭에서 열었습니다. 새 탭 인쇄 창에서 인쇄해 주세요.');
+    openPdfInNewTab(item);
+  };
+
+  frame.onload = () => {
+    if (handled) return;
+    setTimeout(() => {
+      try {
+        const w = frame.contentWindow;
+        if (!w || typeof w.print !== 'function') throw new Error('print unavailable');
+        w.focus();
+        w.print();
+        handled = true;
+        showToast('🖨️ 인쇄 창을 열었습니다: ' + item.title);
+      } catch (e) {
+        fallback();
+      }
+    }, 350);
+  };
+
+  frame.onerror = () => fallback();
+  frame.src = pdfUrl(item);
+  container.appendChild(frame);
+
+  setTimeout(() => {
+    if (frame.parentNode) frame.parentNode.removeChild(frame);
+  }, 120000);
+}
+
+function openViewer(item) {
+  currentModalItem = item;
+  document.getElementById('viewerTitle').textContent = '👁️ ' + item.title;
+  document.getElementById('modalNewTab').href = pdfUrl(item);
+  const frame = document.getElementById('viewerFrame');
+  frame.src = pdfUrl(item) + '#view=FitH&toolbar=1';
+  document.getElementById('viewerModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeViewer() {
+  document.getElementById('viewerModal').classList.remove('open');
+  document.getElementById('viewerFrame').src = 'about:blank';
+  document.body.style.overflow = '';
+  currentModalItem = null;
 }
 
 function renderFiles() {
@@ -400,11 +484,17 @@ function renderFiles() {
   const grid = document.getElementById('fileGrid');
   grid.innerHTML = '';
 
-  const filtered = currentFiles.filter((f) => {
-    if (activeCat !== 'all' && classifyFile(f.name) !== activeCat) return false;
-    if (q && !f.name.toLowerCase().includes(q)) return false;
+  const filtered = HANDOUTS.filter((f) => {
+    if (activeCat !== 'all' && f.cat !== activeCat) return false;
+    if (q) {
+      const catName = (CAT_LABEL[f.cat] || '').toLowerCase();
+      if (!f.title.toLowerCase().includes(q) && !catName.includes(q) && !(f.ext || '').includes(q)) return false;
+    }
     return true;
   });
+
+  document.getElementById('resultCount').textContent =
+    `표시 ${filtered.length}종 / 전체 ${HANDOUTS.length}종 · 총 ${HANDOUTS.reduce((s, f) => s + (f.pages || 1), 0)}페이지`;
 
   if (filtered.length === 0) {
     grid.innerHTML = '<div style="padding:20px; color:#64748b;">조건에 맞는 안내문이 없습니다.</div>';
@@ -415,17 +505,25 @@ function renderFiles() {
     const card = document.createElement('div');
     card.className = 'item-card';
 
-    const cleanTitle = f.name.replace(/\.(hwp|hwpx)$/i, '').trim();
-
     const top = document.createElement('div');
     top.className = 'item-top';
-    top.innerHTML = `
-      <div>
-        <div class="item-title">${cleanTitle}</div>
-        <div class="item-meta">수정 ${f.modified || '-'}</div>
-      </div>
-      <span class="ext-badge ${f.ext === 'hwp' ? 'hwp' : ''}">.${(f.ext || 'hwp').toUpperCase()}</span>
-    `;
+
+    const info = document.createElement('div');
+    const title = document.createElement('div');
+    title.className = 'item-title';
+    title.textContent = f.title;
+    const meta = document.createElement('div');
+    meta.className = 'item-meta';
+    meta.textContent = `${CAT_LABEL[f.cat] || '기타'} · ${f.pages || 1}쪽 · 수정 ${f.modified || '-'} · PDF ${f.kb || '-'}KB`;
+    info.appendChild(title);
+    info.appendChild(meta);
+
+    const badge = document.createElement('span');
+    badge.className = 'ext-badge';
+    badge.textContent = '.' + (f.ext || 'hwp').toUpperCase();
+
+    top.appendChild(info);
+    top.appendChild(badge);
 
     const actions = document.createElement('div');
     actions.className = 'item-actions';
@@ -434,24 +532,22 @@ function renderFiles() {
     printBtn.type = 'button';
     printBtn.className = 'primary';
     printBtn.textContent = '🖨️ 바로 인쇄';
-    printBtn.addEventListener('click', () => sendAction('/print', f.name, printBtn));
+    printBtn.addEventListener('click', () => printPdf(f));
 
-    const openBtn = document.createElement('button');
-    openBtn.type = 'button';
-    openBtn.textContent = '📂 한글로 열기';
-    openBtn.addEventListener('click', () => sendAction('/open', f.name, openBtn));
+    const previewBtn = document.createElement('button');
+    previewBtn.type = 'button';
+    previewBtn.textContent = '👁️ 미리보기';
+    previewBtn.addEventListener('click', () => openViewer(f));
+
+    const driveLink = document.createElement('a');
+    driveLink.href = f.link;
+    driveLink.target = '_blank';
+    driveLink.rel = 'noopener';
+    driveLink.textContent = '드라이브 원본 ↗';
 
     actions.appendChild(printBtn);
-    actions.appendChild(openBtn);
-
-    if (f.link) {
-      const a = document.createElement('a');
-      a.href = f.link;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = '드라이브 보기';
-      actions.appendChild(a);
-    }
+    actions.appendChild(previewBtn);
+    actions.appendChild(driveLink);
 
     card.appendChild(top);
     card.appendChild(actions);
@@ -459,7 +555,6 @@ function renderFiles() {
   });
 }
 
-document.getElementById('btnReconnect').addEventListener('click', checkHelper);
 document.getElementById('searchInput').addEventListener('input', renderFiles);
 document.querySelectorAll('#catFilters .pill-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -470,7 +565,18 @@ document.querySelectorAll('#catFilters .pill-btn').forEach((btn) => {
   });
 });
 
-checkHelper();
+document.getElementById('modalPrintBtn').addEventListener('click', () => {
+  if (currentModalItem) printPdf(currentModalItem);
+});
+document.getElementById('modalCloseBtn').addEventListener('click', closeViewer);
+document.getElementById('viewerModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeViewer();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('viewerModal').classList.contains('open')) closeViewer();
+});
+
+renderFiles();
 </script>
 </body>
 </html>
