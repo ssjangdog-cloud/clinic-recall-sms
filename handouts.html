@@ -303,14 +303,14 @@
 <header>
   <div>
     <h1>📄 환자안내문 PDF 바로 인쇄</h1>
-    <div class="sub">32종 전체 PDF 변환 완료 · 바로 인쇄 · 미리보기 · 드라이브 원본</div>
+    <div class="sub">33종 전체 PDF 변환 완료 · 바로 인쇄 · 미리보기 · 드라이브 원본</div>
   </div>
 </header>
 
 <div class="container">
   <div class="card">
     <div id="statusBar" class="status-bar">
-      <div id="statusText">✅ <strong>PDF 32종 변환 완료</strong> · 성공 32 / 실패 0 · 총 37페이지</div>
+      <div id="statusText">✅ <strong>PDF 33종 변환 완료</strong> · 성공 33 / 실패 0 · 총 38페이지</div>
       <div class="stat-sub">어느 PC·태블릿에서나 바로 인쇄와 미리보기가 됩니다.</div>
     </div>
 
@@ -387,7 +387,8 @@ const HANDOUTS = [
   {"id":"h29","title":"위궤양설명문","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-06-13","link":"https://drive.google.com/file/d/1YjBNmBB7QmzwusjKjFIXRn9AtVV7awm3/view","kb":28},
   {"id":"h30","title":"C형 간염 치료에 대하여","ext":"hwpx","cat":"gi","pages":1,"modified":"2025-02-09","link":"https://drive.google.com/file/d/15rPjc2Z8kjyURDwN4pUw418W6D1ZX6hI/view","kb":20},
   {"id":"h31","title":"삭센다","ext":"hwpx","cat":"dm","pages":1,"modified":"2024-12-28","link":"https://drive.google.com/file/d/1Dtsm04rjkysoGHPywGR2IY0llI5kD1lI/view","kb":52},
-  {"id":"h32","title":"조절안되는 원인","ext":"hwpx","cat":"etc","pages":1,"modified":"2024-08-27","link":"https://drive.google.com/file/d/1_bMCt3qgvVNxtMzjN-aiVirQobT-OX97/view","kb":37}
+  {"id":"h32","title":"조절안되는 원인","ext":"hwpx","cat":"etc","pages":1,"modified":"2024-08-27","link":"https://drive.google.com/file/d/1_bMCt3qgvVNxtMzjN-aiVirQobT-OX97/view","kb":37},
+  {"id":"h33","title":"독감 진단 환자 안내문","ext":"pdf","cat":"etc","pages":1,"modified":"2026-12-18","link":"","kb":71}
 ];
 
 const CAT_LABEL = {
@@ -539,15 +540,16 @@ function renderFiles() {
     previewBtn.textContent = '👁️ 미리보기';
     previewBtn.addEventListener('click', () => openViewer(f));
 
-    const driveLink = document.createElement('a');
-    driveLink.href = f.link;
-    driveLink.target = '_blank';
-    driveLink.rel = 'noopener';
-    driveLink.textContent = '드라이브 원본 ↗';
-
     actions.appendChild(printBtn);
     actions.appendChild(previewBtn);
-    actions.appendChild(driveLink);
+    if (f.link) {
+      const driveLink = document.createElement('a');
+      driveLink.href = f.link;
+      driveLink.target = '_blank';
+      driveLink.rel = 'noopener';
+      driveLink.textContent = '드라이브 원본 ↗';
+      actions.appendChild(driveLink);
+    }
 
     card.appendChild(top);
     card.appendChild(actions);
