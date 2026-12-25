@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>건강한장연합내과의원 · 혈액검사 통보문 조회기 v1</title>
+<title>건강한장연합내과의원 · 혈액검사 통보문 조회기 v2</title>
 <style>
   :root {
     --bg: #f5f7fa;
@@ -280,7 +280,7 @@
 
 <header>
   <div>
-    <h1>🧪 혈액검사 통보문 조회기 <span style="font-size:13px; background:#eff6ff; color:#2563eb; padding:2px 8px; border-radius:999px; vertical-align:middle;">v1</span></h1>
+    <h1>🧪 혈액검사 통보문 조회기 <span style="font-size:13px; background:#eff6ff; color:#2563eb; padding:2px 8px; border-radius:999px; vertical-align:middle;">v2</span></h1>
     <div class="sub">구글 드라이브 통보문(.txt) + 환자목록(.txt) 오프라인 매칭 · 외부 전송 없음 · 폴더 자동 기억</div>
   </div>
   <div style="display:flex; gap:8px; align-items:center;">
@@ -362,7 +362,7 @@
     </div>
     <div style="margin-bottom:12px;">
       <label style="font-weight:700; font-size:13px;">1) 혈액검사 결과 통보문 내용 (메일 본문 또는 .txt 내용)</label>
-      <textarea id="pasteReportText" rows="9" placeholder="=== 권갑희 ===&#10;권갑희님 검사 결과 안내드립니다.&#10;..."></textarea>
+      <textarea id="pasteReportText" rows="9" placeholder="=== 권갑희 (444) ===&#10;권갑희님 검사 결과 안내드립니다.&#10;..."></textarea>
     </div>
     <div style="margin-bottom:12px;">
       <label style="font-weight:700; font-size:13px;">2) 환자목록 (선택사항 · <code>이름 차트번호</code> 형식)</label>
@@ -488,7 +488,7 @@ function parseReportText(reportText, listText, reportFilename) {
   currentDateKey = dateKey;
 
   const normalized = (reportText || '').replace(/\r\n/g, '\n');
-  // === 이름 === 기준 분리
+  // === 이름 === 또는 === 이름 (차트번호) === 기준 분리
   const blocks = normalized.split(/(?=^===\s*.+?\s*===\s*$)/m);
   const parsed = [];
 
@@ -497,16 +497,24 @@ function parseReportText(reportText, listText, reportFilename) {
     const headerMatch = trimmedBlk.match(/^===\s*(.+?)\s*===\s*\n([\s\S]*)$/);
     if (!headerMatch) continue;
 
-    const name = headerMatch[1].trim();
+    // 헤더가 "이름 (차트번호)"이면 차트번호를 헤더에서 바로 뽑는다
+    const headerRaw = headerMatch[1].trim();
+    let name = headerRaw;
+    let headerChart = '';
+    const chartInHeader = headerRaw.match(/^(.+?)\s*\((\d+)\)$/);
+    if (chartInHeader) {
+      name = chartInHeader[1].trim();
+      headerChart = chartInHeader[2].trim();
+    }
     let body = headerMatch[2]
       .replace(/[─]{10,}/g, '')
       .trim();
 
-    // 차트번호 매칭 (동명이인 순서대로)
+    // 차트번호 매칭: 헤더 차트번호 우선, 없으면 환자목록에서 동명이인 순서대로
     const charts = listMap.get(name) || [];
     const usedIdx = usedIndexMap.get(name) || 0;
-    const chart = charts[usedIdx] || (charts.length > 0 ? charts[0] : '');
-    usedIndexMap.set(name, usedIdx + 1);
+    const chart = headerChart || charts[usedIdx] || (charts.length > 0 ? charts[0] : '');
+    if (!headerChart) usedIndexMap.set(name, usedIdx + 1);
 
     nameCounts.set(name, (nameCounts.get(name) || 0) + 1);
 
@@ -623,7 +631,7 @@ function updateStatusUI(extra = '') {
   const parts = [];
   if (currentReportName) parts.push(`통보문: <strong>${escapeHtml(currentReportName)}</strong>`);
   if (currentListName) parts.push(`환자목록: <strong>${escapeHtml(currentListName)}</strong>`);
-  else parts.push(`<span style="color:#d97706;">환자목록 미첨부 (이름으로 매칭 가능)</span>`);
+  else parts.push(`<span style="color:#d97706;">환자목록 미첨부 (통보문 헤더의 차트번호로 매칭)</span>`);
   parts.push(`총 ${currentItems.length}명 (차트번호 매칭 ${matched}명)`);
   if (extra) parts.push(extra);
   document.getElementById('loadStatus').innerHTML = parts.join(' · ');
